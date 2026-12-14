@@ -10,6 +10,10 @@ import { createSchema } from 'sanity'
 // Resolve the application alias in Node's built-in TypeScript runner.
 registerHooks({
   load(url, context, next) {
+    // Node's native ESM loader wraps the CommonJS image component one extra time.
+    if (url.endsWith('/next/image.js?esm')) return {
+      format: 'module', shortCircuit: true, source: "import image from './image.js'; export default image.default",
+    }
     if (!url.endsWith('.tsx')) return next(url, context)
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), 'utf8'), {
       compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
@@ -17,6 +21,9 @@ registerHooks({
     return { format: 'module', shortCircuit: true, source: outputText }
   },
   resolve(specifier, context, next) {
+    if (specifier === 'next/link') return next('next/link.js', context)
+    if (specifier === 'next/image') return next('next/image.js?esm', context)
+    if (specifier.startsWith('@/components/')) return next(new URL('../' + specifier.slice(2) + '.tsx', import.meta.url).href, context)
     if (!specifier.startsWith('@/')) return next(specifier, context)
     return next(new URL('../' + specifier.slice(2) + '.ts', import.meta.url).href, context)
   },
@@ -133,4 +140,50 @@ test('CMS outage returns page fallbacks and a distinct unavailable feed', async 
   sanityClient.fetch = async () => { throw new Error('Offline') }
   assert.ok((await cms.getHomeContent()).heroSlides.length)
   assert.equal(await cms.getNotices(), null)
+})
+
+test('homepage defaults prioritise parent actions and updates with both messages accessible', async () => {
+  fixture([])
+  const { default: renderHome } = await import('../app/(site)/page.tsx')
+  const html = renderToStaticMarkup(await renderHome())
+  assert.deepEqual([...html.matchAll(/data-section="(\w+)"/g)].map(m => m[1]),
+    ['shortcuts', 'updates', 'viewpoint', 'explore', 'messages', 'admissions'])
+  assert.equal(html.match(/<details/g).length, 2)
+  assert.match(html, /href="\/notices"/)
+  assert.match(html, /Explore admissions/)
+})
+
+test('editable homepage order, hidden sections, shared shortcuts and partial custom content', async () => {
+  fixture([
+    { _id: 'siteSettings', phone: '+91 123 456', directionsUrl: 'https://example.org/map' },
+    { _id: 'homePage', sectionOrder: ['admissions', 'missing', 'shortcuts', 'shortcuts', 'messages'],
+      parentLabel: 'Family resources', parentLinks: [
+        { action: 'page', label: 'Bad link', href: '/missing' }, { action: 'call', label: 'Call us' },
+        { action: 'page', label: 'Our team', href: '/faculty' }, { action: 'directions', label: 'Visit' },
+      ],
+      admissions: { title: 'Open morning', href: '/invalid' },
+      leadership: { summary: 'An introduction', paragraphs: ['Full message'] },
+      readLabel: 'Read on', closeLabel: 'Collapse',
+    },
+  ])
+  const { default: renderHome } = await import('../app/(site)/page.tsx')
+  const html = renderToStaticMarkup(await renderHome())
+  assert.deepEqual([...html.matchAll(/data-section="(\w+)"/g)].map(m => m[1]), ['admissions', 'shortcuts', 'messages'])
+  for (const text of ['tel:+91123456', 'https://example.org/map', 'Family resources', 'Our team',
+    'Open morning', 'An introduction', 'Full message', 'Read on', 'Collapse']) assert.ok(html.includes(text), text)
+  assert.doesNotMatch(html, /Bad link|\/invalid|School updates/)
+  assert.equal((await cms.getHomeContent()).admissions.href, '/contact')
+})
+
+test('homepage preserves editable labels, uses the gallery fallback and ignores unusable lists', async () => {
+  fixture([{ _id: 'homePage', sectionOrder: ['broken'], parentLinks: [{}],
+    notice: { eventsTab: 'Calendar' }, explore: { linkLabel: 'Learn more' },
+    community: { image: { asset: { _ref: 'cover' }, alt: 'Library' } } },
+    { _id: 'cover', url: 'https://cdn.sanity.io/images/test/production/library.jpg' }])
+  const home = await cms.getHomeContent()
+  assert.equal(home.sectionOrder[0], 'shortcuts')
+  assert.equal(home.parentLinks.length, 4)
+  assert.equal(home.explore.linkLabel, 'Learn more')
+  assert.equal(home.notice.eventsTab, 'Calendar')
+  assert.equal(home.community.gallery[0].alt, 'Library')
 })

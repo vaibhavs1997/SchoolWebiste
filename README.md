@@ -34,10 +34,21 @@ The webhook verifies Sanity's signature and revalidates the site layout and its 
 ### Editor guide
 
 - **Website pages** accepts one document per supported slug. Use `about-us`, `faculty`, `student` or `entrance-exam`. Links can use existing site paths or full HTTPS addresses.
-- **Home page** controls the first slide's heading and buttons, leadership, notice panel labels, community gallery, viewpoint and explore cards. Use **Notices, circulars & events** to publish the updates themselves.
+- **Home page** controls the parent experience. See the homepage guide below. Use **Notices, circulars & events** to publish updates.
 - **Notices, circulars & events** feeds `/notices`. Enter a headline, summary and publication time. Optionally add full text and an existing Sanity file upload. Only attach files intended for public download. Schedule visibility on the site with **Publish date** and **Hide after**. Published documents and files in a public dataset can still be read directly outside these times.
 - On the homepage, circulars share the Notices tab. Each tab displays the newest featured update, falling back to the newest active one. Click its title to read the full item. Events expire at the end of their event date in India unless an explicit expiry overrides it. Other items remain until their expiry or unpublication. Time changes appear on cache refresh, normally after 60 seconds and a new request.
 - **Faculty members** are ordered by display order. Publish the name and role to show each profile.
+
+### Managing the homepage
+
+In Studio, open **Home page**. Existing pages work with the default layout until you save a custom order.
+
+- **Layout and parent links** controls the order after the hero. The default sequence is parent shortcuts, updates and gallery, school introduction, explore cards, leadership messages and the admissions invitation. Add the sections you want to show, then drag them into order. Removing a section keeps its content. Unsetting the whole list restores the default layout.
+- **Parent quick links** accepts up to four shortcuts. Choose **Open a page** and enter a supported route or HTTPS URL, or choose **Call school** or **Open directions** to use Site settings. Saving a custom list replaces the default shortcuts.
+- **Hero and quick facts** controls the headline, supporting text, images, both buttons and up to three facts. Later slides inherit the first slide’s text when left blank. Both buttons remain visible.
+- **Updates and gallery** controls the panel labels, empty states and gallery captions. The single community image is used when a gallery has not been supplied.
+- **School and admissions** controls the introduction, explore cards and closing invitation. The invitation currently links to Contact so parents can reach the office directly.
+- **Leadership** controls portraits, short introductions, the expand and collapse labels, and both full messages. Keep summaries under 280 characters. Check mobile wrapping before publishing.
 
 ### Verification
 

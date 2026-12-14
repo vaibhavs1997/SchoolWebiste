@@ -9,7 +9,30 @@ export type HomeHeroStat = {
   value: string
 }
 
+export const homeSections = {
+  shortcuts: 'Parent quick links',
+  updates: 'Notices and campus gallery',
+  viewpoint: 'School introduction',
+  explore: 'Explore cards',
+  messages: 'Leadership messages',
+  admissions: 'Admissions invitation',
+}
+export type HomeSection = keyof typeof homeSections
+export type ParentLink = { label: string } & (
+  | { action: 'call' | 'directions' }
+  | { action: 'page'; href: string }
+)
+type SectionHeading = { label: string; title: string; accent: string }
+
 export type HomeContent = {
+  sectionOrder: HomeSection[]
+  parentLabel: string
+  parentLinks: ParentLink[]
+  explore: SectionHeading & { linkLabel: string }
+  admissions: SectionHeading & { body: string; buttonLabel: string; href: string }
+  readLabel: string
+  closeLabel: string
+  scrollLabel: string
   seoTitle?: string
   seoDescription?: string
   heroEyebrow: string
@@ -28,6 +51,7 @@ export type HomeContent = {
 }
 
 export type LeadershipContent = {
+  summary?: string
   label: string
   title: string
   accent: string
@@ -40,6 +64,7 @@ export type LeadershipContent = {
 }
 
 export type PrincipalContent = {
+  summary?: string
   label: string
   title: string
   accent: string
@@ -57,6 +82,14 @@ export type PrincipalContent = {
 
 export type HomeNoticeContent = {
   label: string
+  noticesTab: string
+  eventsTab: string
+  emptyNotices: string
+  emptyEvents: string
+  unavailable: string
+  downloadLabel: string
+  dateLabel: string
+  publishedLabel: string
   viewMoreLabel: string
 }
 
@@ -71,7 +104,7 @@ export type CommunityContent = {
 export type CommunityGalleryItem = {
   image: string
   alt: string
-  caption: string
+  caption?: string
 }
 
 export type ViewpointContent = {
@@ -89,7 +122,24 @@ export type HomeHighlight = {
 }
 
 export const defaultHomeContent: HomeContent = {
-  seoTitle: 'G.D. International School',
+  sectionOrder: Object.keys(homeSections) as HomeSection[],
+  parentLabel: 'For parents',
+  parentLinks: [
+    { label: 'Notices & circulars', action: 'page', href: '/notices' },
+    { label: 'Entrance exam', action: 'page', href: '/entrance-exam' },
+    { label: 'Call the school', action: 'call' },
+    { label: 'Get directions', action: 'directions' },
+  ],
+  explore: { label: 'Explore GDIS', title: 'Get to know', accent: 'our school.', linkLabel: 'Explore' },
+  admissions: {
+    label: 'Admissions', title: 'Planning a', accent: 'school visit?',
+    body: 'Contact the school office to arrange a visit or ask about classes, documents and admission dates.',
+    buttonLabel: 'Contact the school', href: '/contact',
+  },
+  readLabel: 'Read full message',
+  closeLabel: 'Close message',
+  scrollLabel: 'Scroll to explore',
+  seoTitle: 'Home',
   seoDescription: 'G.D. International School in Aliganj, Etah — a caring, future-ready learning community.',
   heroEyebrow: 'CBSE school in Aliganj, Etah',
   heroSlides: [
@@ -109,19 +159,20 @@ export const defaultHomeContent: HomeContent = {
       description: 'Strong values, thoughtful teaching and meaningful opportunities for every learner.',
     },
   ],
-  primaryCtaLabel: 'Begin your journey',
+  primaryCtaLabel: 'Explore admissions',
   primaryCtaHref: '/admission',
-  secondaryCtaLabel: 'Discover GDIS',
-  secondaryCtaHref: '/about-us',
+  secondaryCtaLabel: 'Contact us',
+  secondaryCtaHref: '/contact',
   heroStats: [
-    { label: 'Since 2020', value: 'Building bright futures' },
-    { label: 'CBSE aligned', value: 'Rooted in strong values' },
-    { label: 'Aliganj, Etah', value: 'Uttar Pradesh, India' },
+    { label: 'Established', value: '2020' },
+    { label: 'Curriculum', value: 'CBSE aligned' },
+    { label: 'Location', value: 'Aliganj, Etah' },
   ],
   leadership: {
     label: 'A message from our leadership',
-    title: 'FROM DESK OF',
-    accent: 'FOUNDER/DIRECTOR',
+    summary: 'Our founder shares why the school brings science and technology together with respect for others and care for each child’s development.',
+    title: 'From the',
+    accent: 'Founder and Director',
     image: '/assets/Director.png',
     imageAlt: 'G.D. International School Founder and Director with students',
     paragraphs: [
@@ -136,8 +187,8 @@ export const defaultHomeContent: HomeContent = {
   },
   principal: {
     label: 'A message from our principal',
-    title: 'Principal',
-    accent: 'Message.',
+    title: 'Principal’s',
+    accent: 'message',
     mission: 'My mission is nation building through education and beyond.',
     quoteLead: 'And',
     quote: '“Success comes to those who work hard and stays with those, who don’t rest on the laurels of the past.”',
@@ -160,8 +211,11 @@ export const defaultHomeContent: HomeContent = {
     qualifications: 'BCA, MCA, M.Sc, B.Ed, LLB, Ph.D (Pursuing)',
   },
   notice: {
-    label: 'Notice / Events',
-    viewMoreLabel: 'View all',
+    label: 'School updates',
+    noticesTab: 'Notices', eventsTab: 'Events',
+    emptyNotices: 'No current notices or circulars.', emptyEvents: 'No upcoming events.',
+    unavailable: 'Updates are temporarily unavailable.', downloadLabel: 'Download attachment',
+    dateLabel: 'Date', publishedLabel: 'Published', viewMoreLabel: 'View all updates',
   },
   community: {
     image: '/assets/Director.png',
@@ -175,17 +229,15 @@ export const defaultHomeContent: HomeContent = {
     ],
   },
   viewpoint: {
-    label: 'Our point of view',
-    title: 'Education that feels',
-    accent: 'like possibility.',
-    lead: 'We believe the best education prepares children not only for examinations, but for a changing world.',
-    body: 'At G.D. International School, modern learning meets timeless values. Learners are encouraged to ask better questions, think independently, collaborate generously and grow into capable, compassionate citizens.',
+    label: 'About GDIS',
+    title: 'Learning in and',
+    accent: 'beyond the classroom.',
+    lead: 'At G.D. International School in Aliganj, children learn through questions, projects and practice.',
+    body: 'In class, students work through problems together and explain their ideas. Art, sport and school activities give them other ways to express themselves and build friendships.',
   },
   highlights: [
-    { title: 'About us', body: 'Discover our values, story and learning promise.', href: '/about-us' },
-    { title: 'Admissions', body: 'Start a warm, clear admission journey for your family.', href: '/admission' },
-    { title: 'Faculty', body: 'Meet the people who make learning possible.', href: '/faculty' },
-    { title: 'Student life', body: 'Explore a community built for curiosity and belonging.', href: '/student' },
-    { title: 'Entrance Exam', body: 'Prepare confidently for the next step.', href: '/entrance-exam' },
+    { title: 'About the school', body: 'Read about our history in Aliganj and the values that guide our teaching.', href: '/about-us' },
+    { title: 'Our teachers', body: 'Meet the people who teach and support your child.', href: '/faculty' },
+    { title: 'Student life', body: 'Explore sport, art and activities beyond the classroom.', href: '/student' },
   ],
 }

@@ -10,7 +10,7 @@ export function CommunityCarousel({ items }: Readonly<{ items: CommunityGalleryI
   const activeItem = items[activeIndex] ?? items[0]
 
   useEffect(() => {
-    if (items.length < 2 || isPaused) return
+    if (items.length < 2 || isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % items.length)
@@ -25,14 +25,15 @@ export function CommunityCarousel({ items }: Readonly<{ items: CommunityGalleryI
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsPaused(false)
   }}>
     <div className="relative aspect-[5/4] overflow-hidden">
-      <Image src={activeItem.image} alt={activeItem.alt} fill sizes="(min-width: 1024px) 42vw, 100vw" className="object-cover object-center transition-opacity duration-500" />
+      <Image src={activeItem.image} alt={activeItem.alt ?? ''} fill sizes="(min-width: 1024px) 42vw, 100vw" className="object-cover object-center transition-opacity duration-500" />
       {items.length > 1 && <>
         <button type="button" onClick={() => setActiveIndex((current) => (current - 1 + items.length) % items.length)} aria-label="Show previous community image" className="absolute left-4 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/75 text-xl text-white transition hover:bg-ink">←</button>
         <button type="button" onClick={() => setActiveIndex((current) => (current + 1) % items.length)} aria-label="Show next community image" className="absolute right-4 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/75 text-xl text-white transition hover:bg-ink">→</button>
-        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2" aria-label="Community gallery slides">
+        <div className="absolute inset-x-2 bottom-3 z-10 flex flex-wrap justify-center gap-2" aria-label="Community gallery slides">
           {items.map((item, index) => <button key={`${item.image}-${index}`} type="button" onClick={() => setActiveIndex(index)} aria-label={`Show community image ${index + 1}`} aria-current={index === activeIndex} className={`h-2.5 w-2.5 rounded-full transition ${index === activeIndex ? 'bg-lime' : 'bg-white/70 hover:bg-white'}`} />)}
         </div>
       </>}
     </div>
+    {activeItem.caption && <p className="mt-3 text-center text-sm text-ink-soft">{activeItem.caption}</p>}
   </div>
 }

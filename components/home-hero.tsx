@@ -4,12 +4,11 @@ import Link from 'next/link'
 import { useState } from 'react'
 import type { HomeContent } from '@/lib/home-content'
 
-export function HomeHero({ content }: Readonly<{ content: HomeContent }>) {
+export function HomeHero({ content }: Readonly<{ content: Pick<HomeContent, 'heroSlides' | 'heroStats' | 'heroEyebrow' | 'primaryCtaHref' | 'primaryCtaLabel' | 'secondaryCtaHref' | 'secondaryCtaLabel' | 'scrollLabel'> }>) {
   const [activeSlide, setActiveSlide] = useState(0)
   const heroSlides = content.heroSlides?.length ? content.heroSlides : []
   const heroStats = content.heroStats ?? []
   const slide = heroSlides[activeSlide] ?? heroSlides[0]
-  const showSlideContent = activeSlide === 0
 
   function changeSlide(direction: -1 | 1) {
     if (!heroSlides.length) return
@@ -19,20 +18,20 @@ export function HomeHero({ content }: Readonly<{ content: HomeContent }>) {
   if (!slide) return null
 
   return (
-    <section className="relative isolate flex flex-col overflow-hidden bg-ink-deep text-white sm:min-h-[760px]">
+    <section className="relative isolate flex flex-col overflow-hidden bg-ink-deep text-white sm:min-h-[36rem] lg:min-h-[40rem]">
       <div className="absolute inset-0 bg-cover bg-center transition-opacity duration-500" style={{ backgroundImage: `url('${slide.image}')` }} aria-hidden="true" />
-      {showSlideContent && <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,39,35,.98)_0%,rgba(8,39,35,.9)_32%,rgba(8,39,35,.54)_62%,rgba(8,39,35,.26)_100%)]" />}
-      <div className={`site-shell relative flex-1 py-9 sm:py-14 ${showSlideContent ? '' : 'invisible'}`}>
+      <div className="absolute inset-0 bg-ink-deep/45 sm:bg-transparent bg-[linear-gradient(90deg,rgba(8,39,35,.98)_0%,rgba(8,39,35,.9)_32%,rgba(8,39,35,.54)_62%,rgba(8,39,35,.26)_100%)]" />
+      <div className="site-shell relative flex-1 py-8 sm:py-12">
         <p className="eyebrow text-white/75">{content.heroEyebrow}</p>
-        <h1 className="mt-6 max-w-6xl sm:mt-10 whitespace-pre-line font-display text-[clamp(2.35rem,11.5vw,3rem)] font-bold leading-[.94] tracking-[-0.075em] sm:text-7xl lg:text-[6.4rem]">{heroSlides[0].heading}</h1>
-        <p className="mt-5 max-w-xl sm:mt-8 text-lg leading-relaxed text-white/85 sm:text-xl">{heroSlides[0].description}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-4 sm:mt-9 sm:gap-6"><Link href={content.primaryCtaHref} className="rounded-full bg-lime px-7 py-4 text-sm font-bold text-ink transition hover:-translate-y-0.5">{content.primaryCtaLabel} <span aria-hidden="true">↗</span></Link><Link href={content.secondaryCtaHref} className="border-b border-white/60 pb-1 text-sm font-bold transition hover:text-lime">{content.secondaryCtaLabel} <span aria-hidden="true">↓</span></Link></div>
+        <h1 className="mt-6 max-w-6xl sm:mt-6 whitespace-pre-line font-display text-[clamp(2.35rem,11.5vw,3rem)] font-bold leading-[.94] tracking-[-0.075em] sm:text-7xl lg:text-[clamp(4.5rem,7vw,6.4rem)]">{slide.heading ?? heroSlides[0].heading}</h1>
+        <p className="mt-5 max-w-xl sm:mt-5 text-lg leading-relaxed text-white/85 sm:text-xl">{slide.description ?? heroSlides[0].description}</p>
+        <div className="mt-6 flex flex-wrap items-center gap-4 sm:mt-7 sm:gap-6"><Link href={content.primaryCtaHref} className="rounded-full bg-lime px-7 py-4 text-sm font-bold text-ink transition hover:-translate-y-0.5">{content.primaryCtaLabel} <span aria-hidden="true">↗</span></Link><Link href={content.secondaryCtaHref} className="border-b border-white/60 pb-1 text-sm font-bold transition hover:text-lime">{content.secondaryCtaLabel} <span aria-hidden="true">→</span></Link></div>
       </div>
       <div className="z-10 bg-gradient-to-t from-ink-deep/80 via-ink-deep/35 to-transparent pb-5 sm:pb-8">
-        <div className="site-shell grid gap-4 border-t border-white/30 pt-5 text-sm sm:grid-cols-3 sm:gap-10 sm:pt-8">
+        <div className="site-shell grid gap-2 border-t border-white/30 pt-5 text-sm sm:grid-cols-3 sm:gap-10 sm:pt-8">
           {heroStats.map((item) => (
             <div key={item.label}>
-              <strong className="block font-bold text-lime">{item.label}</strong>
+              <strong className="mr-2 inline-block font-bold text-lime sm:block">{item.label}</strong>
               <span className="text-white/70">{item.value}</span>
             </div>
           ))}
@@ -52,7 +51,7 @@ export function HomeHero({ content }: Readonly<{ content: HomeContent }>) {
           </div>
         )}
       </div>
-      {showSlideContent && <span className="absolute bottom-11 right-5 hidden origin-bottom-right -rotate-90 text-[10px] font-bold tracking-[.24em] text-white/55 min-[90rem]:block">SCROLL TO EXPLORE</span>}
+      <span className="absolute bottom-11 right-5 hidden origin-bottom-right -rotate-90 text-[10px] font-bold tracking-[.24em] text-white/55 uppercase min-[90rem]:block">{content.scrollLabel}</span>
     </section>
   )
 }

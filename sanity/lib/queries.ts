@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import { isActive, type Notice } from '@/lib/notices'
 import type { MarketingPageContent } from '@/lib/site-content'
-import { defaultHomeContent, type HomeContent } from '@/lib/home-content'
+import { defaultHomeContent, homeSections, type HomeContent } from '@/lib/home-content'
 import { defaultFooterSettings, defaultSiteSettings, type FooterSettings, type SiteSettings } from '@/lib/site-settings'
 import { defaultAdmissionContent, defaultContactContent, type AdmissionContent, type ContactContent } from '@/lib/secondary-content'
 import { sanityClient } from '@/sanity/lib/client'
@@ -35,13 +35,16 @@ const footerSettingsQuery = `*[_id == "footerSettings"][0]{
 }`
 
 const homePageQuery = `*[_id == "homePage"][0]{
-  seoTitle, seoDescription, heroEyebrow,
+  seoTitle, seoDescription, heroEyebrow, scrollLabel,
+  sectionOrder, parentLabel, parentLinks[]{label, action, href},
+  explore{label, title, accent, linkLabel}, admissions{label, title, accent, body, buttonLabel, href},
+  readLabel, closeLabel,
   heroSlides[]{"image": image.asset->url, "heading": coalesce(heading, title + " " + accent), description},
   primaryCtaLabel, primaryCtaHref, secondaryCtaLabel, secondaryCtaHref,
   heroStats[]{label, value},
-  leadership{label, title, accent, "image": image.asset->url, "imageAlt": image.alt, paragraphs, signoff, name, role},
-  principal{label, title, accent, mission, quoteLead, quote, "image": image.asset->url, "imageAlt": image.alt, leftParagraphs, rightParagraphs, signoff, name, qualifications},
-  notice{label, viewMoreLabel},
+  leadership{summary, label, title, accent, "image": image.asset->url, "imageAlt": image.alt, paragraphs, signoff, name, role},
+  principal{summary, label, title, accent, mission, quoteLead, quote, "image": image.asset->url, "imageAlt": image.alt, leftParagraphs, rightParagraphs, signoff, name, qualifications},
+  notice{label, noticesTab, eventsTab, emptyNotices, emptyEvents, unavailable, downloadLabel, dateLabel, publishedLabel, viewMoreLabel},
   community{"image": image.asset->url, "imageAlt": image.alt, title, subtitle, gallery[]{"image": image.asset->url, "alt": image.alt, caption}},
   viewpoint{label, title, accent, lead, body},
   highlights[]{title, body, href}
@@ -77,6 +80,7 @@ function clean(value: unknown, key = ''): unknown {
 }
 
 const requiredFields: Record<string, string[]> = {
+  sectionOrder: [], parentLinks: ['label', 'action'],
   navigation: ['label', 'href'], exploreLinks: ['label', 'href'], resourceLinks: ['label', 'href'],
   footerExplore: ['label', 'href'], footerResources: ['label', 'href'],
   socialLinks: ['label', 'href', 'platform'], highlights: ['title', 'href'],
@@ -141,13 +145,29 @@ export const getHomeContent = cache(async function getHomeContent(): Promise<Hom
   const base = defaultHomeContent
   if (!content) return base
   const slides = content.heroSlides ?? base.heroSlides
+  const order = [...new Set(content.sectionOrder?.filter(key => Object.hasOwn(homeSections, key)))]
+  const links = content.parentLinks?.filter(link =>
+    link.action === 'call' || link.action === 'directions' || (link.action === 'page' && validLink(link.href)))
+  const community = content.community
   return {
     ...base, ...content,
+    sectionOrder: order.length ? order : base.sectionOrder,
+    parentLinks: links?.length ? links : base.parentLinks,
+    explore: { ...base.explore, ...content.explore },
+    admissions: { ...base.admissions, ...content.admissions },
     heroSlides: [{ ...base.heroSlides[0], ...slides[0] }, ...slides.slice(1)],
-    leadership: { ...base.leadership, ...content.leadership },
+    leadership: {
+      ...base.leadership, ...content.leadership,
+      summary: content.leadership?.summary ?? (content.leadership?.paragraphs ? undefined : base.leadership.summary),
+    },
     principal: { ...base.principal, ...content.principal },
     notice: { ...base.notice, ...content.notice },
-    community: { ...base.community, ...content.community },
+    community: {
+      ...base.community, ...community,
+      gallery: community?.gallery ?? (community?.image
+        ? [{ image: community.image, alt: community.imageAlt ?? '', caption: '' }]
+        : base.community.gallery),
+    },
     viewpoint: { ...base.viewpoint, ...content.viewpoint },
   }
 })
