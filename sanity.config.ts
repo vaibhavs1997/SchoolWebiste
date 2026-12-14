@@ -3,7 +3,7 @@ import { structureTool } from 'sanity/structure'
 import { apiVersion, dataset, projectId } from '@/sanity/env'
 import { schemaTypes } from '@/sanity/schemaTypes'
 
-const singletons = new Set(['siteSettings', 'footerSettings', 'homePage', 'admissionPage', 'contactPage'])
+const singletons = new Set(['siteSettings', 'footerSettings', 'homePage', 'admissionPage', 'contactPage', 'galleryPage'])
 
 export default defineConfig({
   name: 'gdis',
@@ -20,6 +20,7 @@ export default defineConfig({
       S.listItem().title('Home page').id('homePage').child(S.document().schemaType('homePage').documentId('homePage')),
       S.listItem().title('Admissions').id('admissionPage').child(S.document().schemaType('admissionPage').documentId('admissionPage')),
       S.listItem().title('Contact').id('contactPage').child(S.document().schemaType('contactPage').documentId('contactPage')),
+      S.listItem().title('Gallery').id('galleryPage').child(S.document().schemaType('galleryPage').documentId('galleryPage')),
       S.documentTypeListItem('page').title('Website pages'),
       S.divider(),
       S.documentTypeListItem('notice').title('Notices, circulars & events'),

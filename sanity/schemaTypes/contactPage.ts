@@ -12,6 +12,7 @@ export const contactPage = defineType({
     defineField({ name: 'heroSummary', title: 'Hero summary', description: 'Short introductory text below the contact heading.', type: 'text', rows: 3 }),
     defineField({ name: 'phoneLabel', title: 'Phone card label', description: 'Label above the phone number card.', type: 'string' }),
     defineField({ name: 'emailLabel', title: 'Email card label', description: 'Label above the email card.', type: 'string' }),
+    defineField({ name: 'directionsLabel', title: 'Directions link label', type: 'string', description: 'The map destination comes from Site settings.' }),
     defineField({ name: 'visitLabel', title: 'Visit card label', description: 'Label above the address card. Edit the address in Site settings.', type: 'string' }),
     defineField({ name: 'ctaLabel', title: 'Button label', description: 'Text for the admissions enquiry button.', type: 'string' }),
     defineField({ validation: rule => rule.custom(checkLink), name: 'ctaHref', title: 'Button link', description: 'Internal path or full URL opened by the button.', type: 'string' }),

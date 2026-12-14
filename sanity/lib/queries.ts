@@ -1,3 +1,4 @@
+import { describeSlide, galleryDefaults, type GalleryContent } from '@/lib/gallery'
 import { cache } from 'react'
 import { isActive, type Notice } from '@/lib/notices'
 import type { MarketingPageContent } from '@/lib/site-content'
@@ -12,7 +13,8 @@ export type ContentImage = { url: string; alt?: string }
 
 const pageQuery = `*[_type == "page" && slug.current == $slug][0]{
   eyebrow, heroTitle, heroAccent, heroSummary, seoTitle, seoDescription, "seoImageUrl": seoImage.asset->url, "heroImage": select(defined(heroImage.asset) => { "url": heroImage.asset->url, "alt": heroImage.alt }),
-  introLabel, introTitle, introAccent, introBody,
+  introLabel, introTitle, introAccent, introBody, teamLabel, teamTitle, teamAccent,
+  hideResources, resources[]{label, "href": coalesce(file.asset->url, href)},
   featureLabel, featureTitle, featureAccent, cards[]{number, title, body, "image": select(defined(image.asset) => { "url": image.asset->url, "alt": image.alt })},
   panelLabel, panelTitle, panelAccent, panelHeading, panelBody, panelItems[]{number, title, body, "image": select(defined(image.asset) => { "url": image.asset->url, "alt": image.alt })},
   cta, ctaAccent, ctaHref, ctaLabel
@@ -80,7 +82,7 @@ function clean(value: unknown, key = ''): unknown {
 }
 
 const requiredFields: Record<string, string[]> = {
-  sectionOrder: [], parentLinks: ['label', 'action'],
+  photos: ['image'], resources: ['label', 'href'], sectionOrder: [], parentLinks: ['label', 'action'],
   navigation: ['label', 'href'], exploreLinks: ['label', 'href'], resourceLinks: ['label', 'href'],
   footerExplore: ['label', 'href'], footerResources: ['label', 'href'],
   socialLinks: ['label', 'href', 'platform'], highlights: ['title', 'href'],
@@ -99,8 +101,8 @@ async function read<T>(query: string, tag: string, params: Record<string, string
 }
 
 export async function getCmsPage(slug: string, fallback: MarketingPageContent): Promise<MarketingPageContent> {
-  const page = await read<Partial<MarketingPageContent>>(pageQuery, 'cms-page-' + slug, { slug })
-  return { ...fallback, ...page }
+  const page = await read<Partial<MarketingPageContent> & { hideResources?: boolean }>(pageQuery, 'cms-page-' + slug, { slug })
+  return { ...fallback, ...page, resources: page?.hideResources ? [] : page?.resources ?? fallback.resources }
 }
 
 type LegacyLinks = {
@@ -211,3 +213,19 @@ export async function getNotices(preview = false): Promise<Notice[] | null> {
     return null
   }
 }
+
+export const getGallery = cache(async function getGallery(): Promise<GalleryContent> {
+  // A published gallery owns its photo selection, including an intentionally empty one.
+  const data = await read<Partial<GalleryContent> & { fromHome?: boolean }>(`coalesce(
+    *[_id == "galleryPage"][0]{
+      seoTitle, seoDescription, eyebrow, heroTitle, heroAccent, heroSummary, allLabel, photoLabel,
+      previousLabel, nextLabel, closeLabel, emptyMessage, ctaLabel, ctaHref,
+      photos[]{"image": asset->url, alt, caption, category, hotspot}
+    },
+    *[_id == "homePage"][0]{
+      "fromHome": true, "photos": heroSlides[]{"image": image.asset->url, "alt": image.alt, "hotspot": image.hotspot}
+    }
+  )`, 'gallery')
+  const photos = data?.photos?.filter(photo => photo.image.startsWith('https://cdn.sanity.io/images/')) ?? []
+  return { ...galleryDefaults, ...data, photos: data?.fromHome ? photos.map(describeSlide) : photos }
+})

@@ -33,11 +33,18 @@ The webhook verifies Sanity's signature and revalidates the site layout and its 
 
 ### Editor guide
 
-- **Website pages** accepts one document per supported slug. Use `about-us`, `faculty`, `student` or `entrance-exam`. Links can use existing site paths or full HTTPS addresses.
+- **Website pages** accepts one document per supported slug. Use `about-us`, `faculty`, `student`, `facilities` or `entrance-exam`. Links can use existing site paths or full HTTPS addresses.
 - **Home page** controls the parent experience. See the homepage guide below. Use **Notices, circulars & events** to publish updates.
 - **Notices, circulars & events** feeds `/notices`. Enter a headline, summary and publication time. Optionally add full text and an existing Sanity file upload. Only attach files intended for public download. Schedule visibility on the site with **Publish date** and **Hide after**. Published documents and files in a public dataset can still be read directly outside these times.
 - On the homepage, circulars share the Notices tab. Each tab displays the newest featured update, falling back to the newest active one. Click its title to read the full item. Events expire at the end of their event date in India unless an explicit expiry overrides it. Other items remain until their expiry or unpublication. Time changes appear on cache refresh, normally after 60 seconds and a new request.
 - **Faculty members** are ordered by display order. Publish the name and role to show each profile.
+
+### Facilities, documents and photos
+
+- **Facilities** uses **Website pages**. Create a document with the slug `facilities`. Edit the introduction, add up to 12 feature cards with optional images, and adjust the visit instructions and closing action. A published list replaces the default cards. Check the campus figures against the [school disclosure](https://gdinternationalschoolaliganj.in/index.php/mandatory-disclosure/document/25) when updating them.
+- **Useful links and documents** on Website pages accepts one page path, HTTPS link or public PDF per entry. The list replaces the defaults. Use **Hide useful links and documents** to remove the whole list. Before changing domains, replace legacy school links with permanent destinations or upload approved PDFs. Review the [2026–27 syllabus](https://gdinternationalschoolaliganj.in/assets/pdf/Entrance-Syllabus-2026-27.pdf) and its session label each year.
+- **Gallery** is a single Studio document. Select photos approved for public use, add alt text, optional captions and a category, then drag to reorder. Use the same spelling for each category. The hotspot sets the thumbnail focus. The viewer shows the full image. Until a Gallery document is published, the page displays published homepage slides. Publish an empty Gallery to hide them. Without Sanity data, the gallery shows an empty message.
+- The standard menu and footer include both new routes. For custom menus, add `/facilities` and `/gallery` in Site settings and Footer settings.
 
 ### Managing the homepage
 

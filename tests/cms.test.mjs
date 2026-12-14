@@ -187,3 +187,71 @@ test('homepage preserves editable labels, uses the gallery fallback and ignores 
   assert.equal(home.notice.eventsTab, 'Calendar')
   assert.equal(home.community.gallery[0].alt, 'Library')
 })
+
+test('facilities accepts ordered CMS cards, images and replaceable public documents', async () => {
+  const page = { _type: 'page', slug: { current: 'facilities' }, heroTitle: 'Our grounds',
+    cards: [{ title: 'Science', image: { asset: { _ref: 'photo' }, alt: 'Experiment' } }, { title: 'Computing' }],
+    resources: [{ label: 'Plan', file: { asset: { _ref: 'plan' } } }, { label: 'Invalid', href: '/mystery' }] }
+  fixture([page, { _id: 'photo', url: 'https://cdn.sanity.io/images/test/production/lab.jpg' },
+    { _id: 'plan', url: 'https://cdn.sanity.io/files/test/production/plan.pdf' }])
+  const content = await cms.getCmsPage('facilities', marketingPages.facilities)
+  assert.equal(content.heroTitle, 'Our grounds')
+  assert.deepEqual(content.cards.map(item => item.title), ['Science', 'Computing'])
+  assert.equal(content.cards[0].image.alt, 'Experiment')
+  assert.deepEqual(content.resources, [{ label: 'Plan', href: 'https://cdn.sanity.io/files/test/production/plan.pdf' }])
+  page.hideResources = true
+  assert.deepEqual((await cms.getCmsPage('facilities', marketingPages.facilities)).resources, [])
+  assert.ok(validLink('/gallery') && validLink('/facilities'))
+})
+
+test('gallery uses published hero assets until a gallery exists, including an intentionally empty gallery', async () => {
+  const docs = [{ _id: 'homePage', heroSlides: [{ image: { asset: { _ref: 'photo' }, alt: 'Entrance' } }] },
+    { _id: 'photo', url: 'https://cdn.sanity.io/images/test/production/entrance.jpg' }]
+  fixture(docs)
+  assert.equal((await cms.getGallery()).photos[0].alt, 'Entrance')
+  docs.push({ _id: 'galleryPage', photos: [] })
+  assert.deepEqual((await cms.getGallery()).photos, [])
+  fixture([])
+  assert.deepEqual((await cms.getGallery()).photos, [])
+})
+
+test('gallery keeps valid photos, filter names and captions in editorial order', async () => {
+  fixture([{ _id: 'galleryPage', heroTitle: 'GDIS photos', ctaHref: '/no-page',
+    photos: [{ asset: { _ref: 'x' }, alt: 'School gate', category: 'Campus', caption: 'Entrance' },
+      { asset: { _ref: 'missing' } }, null, { asset: { _ref: 'y' }, category: 'Sport', alt: 'Team' }] },
+    { _id: 'x', url: 'https://cdn.sanity.io/images/test/production/gate.jpg' },
+    { _id: 'y', url: 'https://cdn.sanity.io/images/test/production/team.jpg' }])
+  const gallery = await cms.getGallery()
+  assert.deepEqual(gallery.photos.map(item => item.alt), ['School gate', 'Team'])
+  assert.equal(gallery.ctaHref, '/facilities')
+  const { default: renderGallery } = await import('../app/(site)/gallery/page.tsx')
+  const html = renderToStaticMarkup(await renderGallery())
+  for (const text of ['GDIS photos', 'Campus', 'Sport', 'Entrance', 'School gate']) assert.ok(html.includes(text), text)
+})
+
+test('new pages render without a project and published image labels follow the asset', async () => {
+  fixture([])
+  const { default: facilities } = await import('../app/(site)/facilities/page.tsx')
+  const { default: gallery } = await import('../app/(site)/gallery/page.tsx')
+  assert.match(renderToStaticMarkup(await facilities()), /38 classrooms/)
+  assert.match(renderToStaticMarkup(await gallery()), /no photos to display/)
+  const { describeSlide } = await import('../lib/gallery.ts')
+  const slide = { image: 'https://cdn.sanity.io/images/project/production/bae49823fb09fe41639ee41ef334c0cd021a4f3b-800x450.jpg', alt: 'Editor description' }
+  assert.equal(describeSlide(slide).category, 'Campus')
+  assert.equal(describeSlide(slide).alt, 'Editor description')
+  assert.equal(describeSlide({ image: 'https://cdn.sanity.io/images/project/production/new.jpg' }).category, undefined)
+})
+
+test('all default marketing page calls to action and resources have supported destinations', async () => {
+  fixture([])
+  for (const page of Object.values(marketingPages)) {
+    assert.ok(validLink('/' + page.slug))
+    assert.ok(validLink(page.ctaHref))
+    for (const resource of page.resources ?? []) assert.ok(validLink(resource.href))
+  }
+  const { settings, footerSettings } = await cms.getSettings()
+  for (const route of ['/gallery', '/facilities']) {
+    assert.ok(settings.navigation.some(link => link.href === route))
+    assert.ok(footerSettings.exploreLinks.some(link => link.href === route))
+  }
+})

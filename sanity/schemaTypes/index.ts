@@ -1,3 +1,4 @@
+import { galleryPage } from '@/sanity/schemaTypes/galleryPage'
 import { type SchemaTypeDefinition } from 'sanity'
 import { facultyMember } from '@/sanity/schemaTypes/facultyMember'
 import { featureCard } from '@/sanity/schemaTypes/featureCard'
@@ -9,4 +10,4 @@ import { notice } from '@/sanity/schemaTypes/notice'
 import { page } from '@/sanity/schemaTypes/page'
 import { siteSettings } from '@/sanity/schemaTypes/siteSettings'
 
-export const schemaTypes: SchemaTypeDefinition[] = [featureCard, page, siteSettings, footerSettings, homePage, notice, facultyMember, admissionPage, contactPage]
+export const schemaTypes: SchemaTypeDefinition[] = [featureCard, galleryPage, page, siteSettings, footerSettings, homePage, notice, facultyMember, admissionPage, contactPage]

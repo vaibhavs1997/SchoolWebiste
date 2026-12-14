@@ -237,7 +237,10 @@ export const defaultHomeContent: HomeContent = {
   },
   highlights: [
     { title: 'About the school', body: 'Read about our history in Aliganj and the values that guide our teaching.', href: '/about-us' },
+    { title: 'Facilities', body: 'See the classrooms and laboratories on campus and plan your visit.', href: '/facilities' },
     { title: 'Our teachers', body: 'Meet the people who teach and support your child.', href: '/faculty' },
+    { title: 'Photo gallery', body: 'Browse photographs from campus and school activities.', href: '/gallery' },
+    { title: 'Entrance exam', body: 'Find out what to revise and which details to confirm before the exam.', href: '/entrance-exam' },
     { title: 'Student life', body: 'Explore sport, art and activities beyond the classroom.', href: '/student' },
   ],
 }
