@@ -45,7 +45,7 @@ export function PhotoGallery({ content }: { content: GalleryContent }) {
           onClick={() => { setIndex(position); dialog.current?.showModal() }}
           className="group flex cursor-zoom-in flex-col overflow-hidden border border-ink/15 bg-paper text-left focus-visible:outline-2 focus-visible:outline-brand">
           <span className="relative aspect-[16/10] w-full overflow-hidden">
-            <Image loader={sanityImage} src={photo.image} alt={photo.alt || photo.caption || ''} fill
+            <Image loader={photo.image.startsWith('/') ? undefined : sanityImage} src={photo.image} alt={photo.alt || photo.caption || ''} fill
               style={{ objectPosition: photo.hotspot ? `${photo.hotspot.x * 100}% ${photo.hotspot.y * 100}%` : 'center' }}
               sizes={photos.length > 4 ? '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' : '(min-width: 1220px) 580px, (min-width: 640px) 50vw, 100vw'}
               className="object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105" />
@@ -69,7 +69,7 @@ export function PhotoGallery({ content }: { content: GalleryContent }) {
           className="size-11 cursor-pointer rounded-full border border-white/40 text-2xl hover:text-lime">×</button>
       </div>
       <div className="relative h-[min(62dvh,45rem)]">
-        <Image loader={sanityImage} src={current.image} fill sizes="(min-width: 1120px) 1080px, 96vw"
+        <Image loader={current.image.startsWith('/') ? undefined : sanityImage} src={current.image} quality={90} fill sizes="(min-width: 1120px) 1080px, 96vw"
           alt={current.alt || current.caption || ''} className="object-contain" />
       </div>
       <div className="mt-4 flex items-center justify-between gap-4">

@@ -1,9 +1,10 @@
+import { SchoolMedia } from '@/sanity/SchoolMedia'
 import { defineConfig } from 'sanity'
 import { structureTool } from 'sanity/structure'
 import { apiVersion, dataset, projectId } from '@/sanity/env'
 import { schemaTypes } from '@/sanity/schemaTypes'
 
-const singletons = new Set(['siteSettings', 'footerSettings', 'homePage', 'admissionPage', 'contactPage', 'galleryPage'])
+const singletons = new Set(['siteSettings', 'footerSettings', 'homePage', 'admissionPage', 'contactPage', 'galleryPage', 'documentsPage'])
 
 export default defineConfig({
   name: 'gdis',
@@ -12,6 +13,7 @@ export default defineConfig({
   dataset,
   apiVersion,
   basePath: '/studio',
+  tools: [{ name: 'school-media', title: 'Import school photos', component: SchoolMedia }],
   plugins: [structureTool({
     structure: (S) => S.list().title('GDIS content').items([
       S.listItem().title('Site settings').id('siteSettings').child(S.document().schemaType('siteSettings').documentId('siteSettings')),
@@ -21,6 +23,7 @@ export default defineConfig({
       S.listItem().title('Admissions').id('admissionPage').child(S.document().schemaType('admissionPage').documentId('admissionPage')),
       S.listItem().title('Contact').id('contactPage').child(S.document().schemaType('contactPage').documentId('contactPage')),
       S.listItem().title('Gallery').id('galleryPage').child(S.document().schemaType('galleryPage').documentId('galleryPage')),
+      S.listItem().title('Documents').id('documentsPage').child(S.document().schemaType('documentsPage').documentId('documentsPage')),
       S.documentTypeListItem('page').title('Website pages'),
       S.divider(),
       S.documentTypeListItem('notice').title('Notices, circulars & events'),

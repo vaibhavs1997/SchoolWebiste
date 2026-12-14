@@ -9,7 +9,7 @@ export function SiteFooter({ settings }: Readonly<{ settings: FooterSettings }>)
     <footer className="bg-ink-deep text-white">
       <div className="mx-auto grid w-[min(1810px,calc(100%-3rem))] gap-x-5 gap-y-9 py-10 sm:grid-cols-2 sm:gap-12 sm:py-[4.5rem] lg:grid-cols-3 xl:grid-cols-[1.7fr_.78fr_.9fr_.72fr_1fr] xl:gap-10">
         <div className="sm:col-span-2 lg:col-span-1">
-          <Link href="/" className="flex items-center gap-4"><Image src={logo} alt={`${settings.schoolName} emblem`} width={86} height={86} className="size-14 shrink-0 sm:size-20 rounded-full border border-white/20 object-cover" /><span><strong className="font-display text-2xl tracking-[-.055em]">{settings.schoolName}</strong><small className="mt-1 block text-sm text-white/60">{settings.tagline}</small></span></Link>
+          <Link href="/" className="flex items-center gap-4"><Image src={logo} quality={90} alt={`${settings.schoolName} emblem`} width={86} height={86} className="size-14 shrink-0 sm:size-20 rounded-full border border-white/20 object-contain bg-white" /><span><strong className="font-display text-2xl tracking-[-.055em]">{settings.schoolName}</strong><small className="mt-1 block text-sm text-white/60">{settings.tagline}</small></span></Link>
           <p className="mt-5 max-w-xs sm:mt-10 font-serif text-2xl leading-relaxed text-white/70">{settings.motto}</p>
         </div>
 

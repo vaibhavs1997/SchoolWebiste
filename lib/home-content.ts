@@ -1,3 +1,5 @@
+import { communityPhotos } from '@/lib/school-photos'
+
 export type HomeHeroSlide = {
   image: string
   heading?: string
@@ -222,11 +224,7 @@ export const defaultHomeContent: HomeContent = {
     imageAlt: 'G.D. International School community event',
     title: 'GDIS COMMUNITY',
     subtitle: 'Learning, joy and belonging',
-    gallery: [
-      { image: '/assets/Director.png', alt: 'G.D. International School community event', caption: 'Learning, joy and belonging' },
-      { image: '/assets/Principal.png', alt: 'G.D. International School principal', caption: 'Guidance, care and confidence' },
-      { image: '/assets/GDIS.png', alt: 'G.D. International School logo', caption: 'A community built around every learner' },
-    ],
+    gallery: communityPhotos,
   },
   viewpoint: {
     label: 'About GDIS',

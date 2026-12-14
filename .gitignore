@@ -5,3 +5,5 @@ node_modules/
 !.env.example
 sanity/.cache/
 sanity/dist/
+.local-school-pdfs/
+/public/documents/*.pdf

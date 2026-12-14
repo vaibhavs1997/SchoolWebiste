@@ -43,7 +43,7 @@ The webhook verifies Sanity's signature and revalidates the site layout and its 
 
 - **Facilities** uses **Website pages**. Create a document with the slug `facilities`. Edit the introduction, add up to 12 feature cards with optional images, and adjust the visit instructions and closing action. A published list replaces the default cards. Check the campus figures against the [school disclosure](https://gdinternationalschoolaliganj.in/index.php/mandatory-disclosure/document/25) when updating them.
 - **Useful links and documents** on Website pages accepts one page path, HTTPS link or public PDF per entry. The list replaces the defaults. Use **Hide useful links and documents** to remove the whole list. Before changing domains, replace legacy school links with permanent destinations or upload approved PDFs. Review the [2026–27 syllabus](https://gdinternationalschoolaliganj.in/assets/pdf/Entrance-Syllabus-2026-27.pdf) and its session label each year.
-- **Gallery** is a single Studio document. Select photos approved for public use, add alt text, optional captions and a category, then drag to reorder. Use the same spelling for each category. The hotspot sets the thumbnail focus. The viewer shows the full image. Until a Gallery document is published, the page displays published homepage slides. Publish an empty Gallery to hide them. Without Sanity data, the gallery shows an empty message.
+- **Gallery** is a single Studio document. Select photos approved for public use, add alt text, optional captions and a category, then drag to reorder. Use the same spelling for each category. The hotspot sets the thumbnail focus. The viewer shows the full image. Until a Gallery document is published, the page displays published homepage slides and the seven bundled school photos. Publish an empty Gallery to hide them. Without Sanity data, the gallery shows an empty message.
 - The standard menu and footer include both new routes. For custom menus, add `/facilities` and `/gallery` in Site settings and Footer settings.
 
 ### Managing the homepage
@@ -62,3 +62,15 @@ In Studio, open **Home page**. Existing pages work with the default layout until
 Use Node 24 and run `npm ci`, `npm test`, `npm run lint` and `npm run build`. The tests evaluate the application queries against local fixtures and compile the Sanity schemas. They never publish to Sanity.
 
 For an authenticated publishing check, use a staging dataset. Publish a test circular with an attachment, an event and a change to Admissions and Contact. Check both homepage tabs, the full notice, its download, and both updated pages. Confirm the circular disappears after expiry and cache refresh. Remove staging test content afterwards.
+
+### Import school photos
+
+The seven WebP files in `public/assets/school` and the original emblem in `public/assets/GDIS.png` are public on deployment. Confirm publication approval before deploying. The site uses these images as defaults for the community carousel, About, Student Life, Facilities and Gallery. A published website page controls its own photos, including omitted images.
+
+In Studio, open **Import school photos**. Review the linked images and choose **Upload assets and create drafts**. The tool uploads the web copies (up to 2400 pixels wide) and full-resolution logo to the configured Sanity dataset. Uploaded assets have public URLs immediately. The tool skips existing drafts and existing website pages, keeps the current homepage slides in a new gallery, and fills only missing homepage carousel and site logo fields. Review each new draft in Structure and publish individually. The original camera files remain outside the repository.
+
+### Documents
+
+Open **Studio → Structure → Documents**. The first draft includes 20 editable titles in five categories. Open an entry, attach an approved PDF and publish. Entries without files stay hidden, so files can be added individually. Drag entries to change the display order. Remove a file and republish to hide its link.
+
+Sanity asset URLs can be public as soon as a file is uploaded. Redact private details before uploading. Removing a link does not revoke the asset URL. Keep PDFs outside Git and the public folder.

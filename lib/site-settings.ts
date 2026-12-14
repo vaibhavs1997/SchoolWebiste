@@ -47,6 +47,8 @@ export type FooterSettings = {
   closingMessage: string
 }
 
+export const documentLink = { href: '/documents', label: 'Document' }
+
 export const defaultSiteSettings: SiteSettings = {
   schoolName: 'G.D. International School',
   tagline: 'Inspiring Lifelong Learning',
@@ -63,6 +65,7 @@ export const defaultSiteSettings: SiteSettings = {
     { href: '/student', label: 'Student life' },
     { href: '/facilities', label: 'Facilities' },
     { href: '/gallery', label: 'Gallery' },
+    documentLink,
     { href: '/entrance-exam', label: 'Entrance exam' },
   ],
   addressLineOne: 'Hatsari Road, Aliganj (Etah)',

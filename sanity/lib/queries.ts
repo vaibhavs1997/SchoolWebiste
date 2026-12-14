@@ -1,9 +1,10 @@
+import { activityPhotos, pageBanners, schoolPhotos } from '@/lib/school-photos'
 import { describeSlide, galleryDefaults, type GalleryContent } from '@/lib/gallery'
 import { cache } from 'react'
-import { isActive, type Notice } from '@/lib/notices'
+import { downloadUrl, isActive, type Notice } from '@/lib/notices'
 import type { MarketingPageContent } from '@/lib/site-content'
 import { defaultHomeContent, homeSections, type HomeContent } from '@/lib/home-content'
-import { defaultFooterSettings, defaultSiteSettings, type FooterSettings, type SiteSettings } from '@/lib/site-settings'
+import { defaultFooterSettings, defaultSiteSettings, documentLink, type FooterSettings, type SiteSettings } from '@/lib/site-settings'
 import { defaultAdmissionContent, defaultContactContent, type AdmissionContent, type ContactContent } from '@/lib/secondary-content'
 import { sanityClient } from '@/sanity/lib/client'
 import { validLink, validProfile } from '@/lib/site-links'
@@ -102,6 +103,18 @@ async function read<T>(query: string, tag: string, params: Record<string, string
 
 export async function getCmsPage(slug: string, fallback: MarketingPageContent): Promise<MarketingPageContent> {
   const page = await read<Partial<MarketingPageContent> & { hideResources?: boolean }>(pageQuery, 'cms-page-' + slug, { slug })
+  // Once a page is created, its editor can also remove a photo.
+  const banner = pageBanners.get(slug)
+  if (!page && banner) {
+    return {
+      ...fallback,
+      heroImage: { url: banner.image, alt: banner.alt },
+      cards: slug === 'student' ? fallback.cards.map((card, index) => {
+        const photo = activityPhotos[index]
+        return photo ? { ...card, image: { url: photo.image, alt: photo.alt } } : card
+      }) : fallback.cards,
+    }
+  }
   return { ...fallback, ...page, resources: page?.hideResources ? [] : page?.resources ?? fallback.resources }
 }
 
@@ -130,6 +143,10 @@ export const getSettings = cache(async function getSettings() {
     mapEmbedUrl: current.mapEmbedUrl ?? footer?.mapEmbedUrl ?? defaultSiteSettings.mapEmbedUrl,
     socialLinks: (current.socialLinks ?? footer?.socialLinks ?? defaultSiteSettings.socialLinks)
       .filter(link => validProfile(link.href)),
+  }
+  // Older published menus predate the document library.
+  if (!settings.navigation.some(item => item.href.replace(/\/$/, '') === documentLink.href)) {
+    settings.navigation = [...settings.navigation, documentLink]
   }
   const { schoolName, tagline, logoUrl, addressLineOne, addressLineTwo, directionsUrl, mapEmbedUrl, socialLinks } = settings
   const footerSettings: FooterSettings = {
@@ -227,5 +244,25 @@ export const getGallery = cache(async function getGallery(): Promise<GalleryCont
     }
   )`, 'gallery')
   const photos = data?.photos?.filter(photo => photo.image.startsWith('https://cdn.sanity.io/images/')) ?? []
-  return { ...galleryDefaults, ...data, photos: data?.fromHome ? photos.map(describeSlide) : photos }
+  return { ...galleryDefaults, ...data, photos: data?.fromHome ? [...photos.map(describeSlide), ...Object.values(schoolPhotos)] : photos }
 })
+
+type DocumentFile = { key: string; name: string; href: string; download: string }
+
+export async function getDocuments() {
+  const entries = await read<{
+    _key: string; name: string; category: string; asset?: { url: string; mimeType: string }
+  }[]>(`*[_id == "documentsPage"][0].entries[defined(pdf.asset)]{
+    _key, name, category, "asset": pdf.asset->{url, mimeType}
+  }`, 'documents')
+  const groups = new Map<string, DocumentFile[]>()
+  for (const { _key, name, category, asset } of entries ?? []) {
+    if (!name || !category || asset?.mimeType !== 'application/pdf' || !asset.url?.endsWith('.pdf')) continue
+    const download = downloadUrl({ url: asset.url, originalFilename: name.replace(/[^\p{L}\p{N} ._-]/gu, '_') + '.pdf' })
+    if (!download) continue
+    const files = groups.get(category) ?? []
+    files.push({ key: _key, name, href: asset.url, download })
+    groups.set(category, files)
+  }
+  return Array.from(groups, ([title, files]) => ({ title, files }))
+}

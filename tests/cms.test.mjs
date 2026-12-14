@@ -90,7 +90,7 @@ test('header, contact and footer share identity, address and working links', asy
   const { settings, footerSettings } = await cms.getSettings()
   assert.equal(footerSettings.schoolName, 'Test')
   assert.equal(footerSettings.addressLineOne, settings.addressLineOne)
-  assert.equal(settings.navigation.length, 1)
+  assert.deepEqual(settings.navigation.map(item => item.href), ['/notices', '/documents'])
   assert.ok(footerSettings.resourceLinks.some(link => link.href === '/notices'))
   for (const link of ['/student#gallery', '/about-us#documents', '//other.example', 'javascript:void(0)']) {
     assert.equal(validLink(link), false)
@@ -254,4 +254,68 @@ test('all default marketing page calls to action and resources have supported de
     assert.ok(settings.navigation.some(link => link.href === route))
     assert.ok(footerSettings.exploreLinks.some(link => link.href === route))
   }
+})
+
+test('school media import reuses photos, preserves editorial work and creates drafts only once', async t => {
+  const { importSchoolMedia } = await import('../sanity/lib/import-school-media.ts')
+  const docs = [
+    { _id: 'homePage', _type: 'homePage', _rev: 'previous', community: { title: 'Welcome' },
+      heroSlides: [{ _key: 'front', image: { asset: { _ref: 'image-c407610ef1248e25a1903f83919ec55c57d40be5-800x450-jpg' } } }] },
+    { _id: 'siteSettings', _type: 'siteSettings', schoolName: 'GDIS' },
+    { _id: 'drafts.about', _type: 'page', slug: { current: 'about-us' } },
+  ]
+  const uploads = []
+  t.mock.method(globalThis, 'fetch', async path => new Response(readFileSync('public' + path), {
+    headers: { 'Content-Type': path.endsWith('.png') ? 'image/png' : 'image/webp' },
+  }))
+  const client = {
+    withConfig: () => client,
+    fetch: async (query, params) => (await evaluate(parse(query), { dataset: docs, params })).get(),
+    assets: { upload: async (_, file, { filename }) => {
+      assert.ok(file.size)
+      uploads.push(filename)
+      return { _id: filename }
+    } },
+    transaction: () => ({ create: doc => docs.push(doc), commit: async () => {} }),
+  }
+  await importSchoolMedia(client, () => {})
+  const draft = id => docs.find(doc => doc._id === 'drafts.' + id)
+  assert.equal(draft('galleryPage').photos.length, 8)
+  assert.equal(draft('galleryPage').photos.at(-1).category, 'Campus')
+  assert.equal(draft('homePage').community.title, 'Welcome')
+  assert.equal(draft('homePage').community.gallery.length, 3)
+  assert.equal(draft('homePage')._rev, undefined)
+  assert.equal(draft('siteSettings').logo.asset._ref, 'GDIS.png')
+  assert.equal(draft('page-student').cards[1].image.asset._ref, 'rangoli.webp')
+  assert.equal(draft('page-about-us'), undefined)
+  await importSchoolMedia(client, () => {})
+  assert.equal(docs.length, 8)
+  assert.equal(uploads.length, 8)
+  assert.ok(docs.slice(3).every(doc => doc._id.startsWith('drafts.')))
+})
+
+test('Document appears once and only uploaded Sanity PDFs have preview and download links', async () => {
+  assert.ok(validLink('/documents'))
+  for (const dataset of [[], [{ _id: 'siteSettings', navigation: [{ href: '/documents', label: 'Document' }] }]]) {
+    fixture(dataset)
+    const { settings } = await cms.getSettings()
+    assert.deepEqual(settings.navigation.filter(item => item.href === '/documents'), [{ href: '/documents', label: 'Document' }])
+  }
+  const { default: DocumentsPage } = await import('../app/(site)/documents/page.tsx')
+  const defaults = schemaTypes.find(type => type.name === 'documentsPage').initialValue.entries
+  assert.equal(defaults.length, 20)
+  const page = { _id: 'documentsPage', entries: structuredClone(defaults) }
+  fixture([page])
+  assert.match(renderToStaticMarkup(await DocumentsPage()), /No documents are available/)
+  const url = 'https://cdn.sanity.io/files/test/production/test.pdf'
+  page.entries[0].pdf = { asset: { _ref: 'file-test-pdf' } }
+  page.entries[2].pdf = { asset: { _ref: 'missing' } }
+  page.entries[3].pdf = { asset: { _ref: 'wrong' } }
+  fixture([page, { _id: 'file-test-pdf', url, mimeType: 'application/pdf' },
+    { _id: 'wrong', url, mimeType: 'text/plain' }])
+  const html = renderToStaticMarkup(await DocumentsPage())
+  assert.equal(html.match(/aria-label="Download /g)?.length, 1)
+  assert.ok(html.includes(`href="${url}" target="_blank"`))
+  assert.ok(html.includes(`href="${url}?dl=Fee+chart+2026_27.pdf"`))
+  assert.doesNotMatch(html, /Annual calendar|Teaching staff/)
 })
