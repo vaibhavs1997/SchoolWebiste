@@ -294,7 +294,7 @@ test('school media import reuses photos, preserves editorial work and creates dr
   assert.ok(docs.slice(3).every(doc => doc._id.startsWith('drafts.')))
 })
 
-test('Document appears once and only uploaded Sanity PDFs have preview and download links', async () => {
+test('Document appears once and the reviewed calendar supports CMS replacement and removal', async () => {
   assert.ok(validLink('/documents'))
   for (const dataset of [[], [{ _id: 'siteSettings', navigation: [{ href: '/documents', label: 'Document' }] }]]) {
     fixture(dataset)
@@ -305,10 +305,18 @@ test('Document appears once and only uploaded Sanity PDFs have preview and downl
   const defaults = schemaTypes.find(type => type.name === 'documentsPage').initialValue.entries
   assert.equal(defaults.length, 20)
   const page = { _id: 'documentsPage', entries: structuredClone(defaults) }
-  fixture([page])
+  const calendar = '/documents/GDIS_Annual_Calendar_2026-27.pdf'
+  assert.equal(readFileSync('public' + calendar).subarray(0, 5).toString(), '%PDF-')
+  for (const dataset of [[], [page]]) {
+    fixture(dataset)
+    const output = renderToStaticMarkup(await DocumentsPage())
+    assert.equal(output.match(/aria-label="Download /g)?.length, 1)
+    assert.ok(output.includes(`href="${calendar}" download`))
+  }
+  fixture([{ ...page, entries: [] }])
   assert.match(renderToStaticMarkup(await DocumentsPage()), /No documents are available/)
   const url = 'https://cdn.sanity.io/files/test/production/test.pdf'
-  page.entries[0].pdf = { asset: { _ref: 'file-test-pdf' } }
+  page.entries[1].pdf = { asset: { _ref: 'file-test-pdf' } }
   page.entries[2].pdf = { asset: { _ref: 'missing' } }
   page.entries[3].pdf = { asset: { _ref: 'wrong' } }
   fixture([page, { _id: 'file-test-pdf', url, mimeType: 'application/pdf' },
@@ -316,6 +324,7 @@ test('Document appears once and only uploaded Sanity PDFs have preview and downl
   const html = renderToStaticMarkup(await DocumentsPage())
   assert.equal(html.match(/aria-label="Download /g)?.length, 1)
   assert.ok(html.includes(`href="${url}" target="_blank"`))
-  assert.ok(html.includes(`href="${url}?dl=Fee+chart+2026_27.pdf"`))
-  assert.doesNotMatch(html, /Annual calendar|Teaching staff/)
+  assert.ok(html.includes(`href="${url}?dl=Annual+calendar+2026_27.pdf"`))
+  assert.ok(!html.includes(calendar))
+  assert.doesNotMatch(html, /Fee chart|Teaching staff/)
 })

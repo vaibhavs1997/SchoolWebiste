@@ -71,6 +71,6 @@ In Studio, open **Import school photos**. Review the linked images and choose **
 
 ### Documents
 
-Open **Studio → Structure → Documents**. The first draft includes 20 editable titles in five categories. Open an entry, attach an approved PDF and publish. Entries without files stay hidden, so files can be added individually. Drag entries to change the display order. Remove a file and republish to hide its link.
+Open **Studio → Structure → Documents**. The first draft includes 20 editable titles in five categories. Open an entry, attach an approved PDF and publish. The 2026–27 annual calendar is bundled. Upload a replacement in its existing entry, or delete that entry to hide it. Other entries without files stay hidden. Drag entries to change the display order. Remove a file and republish to hide its link.
 
-Sanity asset URLs can be public as soon as a file is uploaded. Redact private details before uploading. Removing a link does not revoke the asset URL. Keep PDFs outside Git and the public folder.
+Sanity asset URLs can be public as soon as a file is uploaded. Redact private details before uploading. Removing a link does not revoke the asset URL. Keep other PDFs outside Git and the public folder.

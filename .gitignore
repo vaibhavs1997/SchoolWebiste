@@ -7,3 +7,4 @@ sanity/.cache/
 sanity/dist/
 .local-school-pdfs/
 /public/documents/*.pdf
+!/public/documents/GDIS_Annual_Calendar_2026-27.pdf

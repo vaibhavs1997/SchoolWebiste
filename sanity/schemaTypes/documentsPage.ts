@@ -60,7 +60,7 @@ export const documentsPage = defineType({
   fields: [
     defineField({
       name: 'entries', title: 'School documents', type: 'array',
-      description: 'Upload only PDFs cleared for public access. File URLs can be public even in drafts. Entries without a PDF stay hidden. Drag to reorder and publish when ready.',
+      description: 'Upload only PDFs cleared for public access. File URLs can be public even in drafts. The 2026–27 calendar is included. Upload a replacement or delete its entry to hide it. Other entries without PDFs stay hidden. Drag to reorder and publish when ready.',
       of: [{
         type: 'object',
         fields: [
@@ -70,8 +70,8 @@ export const documentsPage = defineType({
             validation: rule => rule.custom(value => !value?.asset?._ref || value.asset._ref.endsWith('-pdf') || 'Choose a PDF file.') }),
         ],
         preview: {
-          select: { title: 'name', category: 'category', asset: 'pdf.asset._ref' },
-          prepare: ({ title, category, asset }) => ({ title, subtitle: asset ? category : category + ' · No PDF yet' }),
+          select: { title: 'name', category: 'category', asset: 'pdf.asset._ref', key: '_key' },
+          prepare: ({ title, category, asset, key }) => ({ title, subtitle: asset || key === 'pdf-0-1' ? category : category + ' · No PDF yet' }),
         },
       }],
     }),
