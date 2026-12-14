@@ -1,3 +1,4 @@
+import { checkLink } from '@/lib/site-links'
 import { defineField, defineType } from 'sanity'
 
 export const admissionPage = defineType({
@@ -18,7 +19,7 @@ export const admissionPage = defineType({
     defineField({ name: 'stepsLabel', title: 'Steps label', description: 'Small label above the admission steps.', type: 'string' }),
     defineField({ name: 'stepsTitle', title: 'Steps title', description: 'Main heading for the steps section.', type: 'string' }),
     defineField({ name: 'stepsAccent', title: 'Steps accent', description: 'Accent portion of the steps heading.', type: 'string' }),
-    defineField({ name: 'steps', title: 'Admission steps', description: 'Add the steps families should follow. Keep the order logical.', type: 'array', of: [{ type: 'object', fields: [defineField({ name: 'number', title: 'Number', description: 'Label such as 01 / EXPLORE.', type: 'string' }), defineField({ name: 'title', title: 'Title', description: 'Short step heading.', type: 'string' }), defineField({ name: 'body', title: 'Description', description: 'Explain this step in one or two sentences.', type: 'text', rows: 3 })] }] }),
+    defineField({ name: 'steps', title: 'Admission steps', description: 'Add the steps families should follow. Keep the order logical.', type: 'array', of: [{ type: 'object', fields: [defineField({ name: 'number', title: 'Number', description: 'Label such as 01 / EXPLORE.', type: 'string' }), defineField({ name: 'title', title: 'Title', description: 'Short step heading.', type: 'string', validation: rule => rule.required() }), defineField({ name: 'body', title: 'Description', description: 'Explain this step in one or two sentences.', type: 'text', rows: 3 })] }] }),
     defineField({ name: 'formEyebrow', title: 'Form eyebrow', description: 'Small label above the enquiry form.', type: 'string' }),
     defineField({ name: 'formTitle', title: 'Form title', description: 'First part of the enquiry form heading.', type: 'string' }),
     defineField({ name: 'formAccent', title: 'Form accent', description: 'Accent part of the enquiry form heading.', type: 'string' }),
@@ -26,6 +27,6 @@ export const admissionPage = defineType({
     defineField({ name: 'closingTitle', title: 'Closing title', description: 'Closing call-to-action heading.', type: 'string' }),
     defineField({ name: 'closingAccent', title: 'Closing accent', description: 'Accent portion of the closing heading.', type: 'string' }),
     defineField({ name: 'closingCtaLabel', title: 'Closing button label', description: 'Text for the closing button.', type: 'string' }),
-    defineField({ name: 'closingCtaHref', title: 'Closing button link', description: 'Internal path or full URL opened by the closing button.', type: 'string' }),
+    defineField({ validation: rule => rule.custom(checkLink), name: 'closingCtaHref', title: 'Closing button link', description: 'Internal path or full URL opened by the closing button.', type: 'string' }),
   ],
 })

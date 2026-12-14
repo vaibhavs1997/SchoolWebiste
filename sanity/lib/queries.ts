@@ -1,19 +1,17 @@
+import { cache } from 'react'
+import { isActive, type Notice } from '@/lib/notices'
 import type { MarketingPageContent } from '@/lib/site-content'
 import { defaultHomeContent, type HomeContent } from '@/lib/home-content'
 import { defaultFooterSettings, defaultSiteSettings, type FooterSettings, type SiteSettings } from '@/lib/site-settings'
 import { defaultAdmissionContent, defaultContactContent, type AdmissionContent, type ContactContent } from '@/lib/secondary-content'
 import { sanityClient } from '@/sanity/lib/client'
+import { validLink, validProfile } from '@/lib/site-links'
 
-type CmsPage = Partial<MarketingPageContent>
-type CmsSiteSettings = Partial<SiteSettings> & { logoUrl?: string }
-type CmsFooterSettings = Partial<FooterSettings> & { logoUrl?: string }
-type CmsHomeContent = Partial<HomeContent>
 export type FacultyMember = { name: string; role: string; photo?: ContentImage; qualifications?: string; bio?: string; displayOrder?: number }
 export type ContentImage = { url: string; alt?: string }
-type CmsNotice = { title?: string; category?: string; summary?: string; publishedAt?: string; featured?: boolean }
 
 const pageQuery = `*[_type == "page" && slug.current == $slug][0]{
-  heroTitle, heroAccent, heroSummary, seoTitle, seoDescription, "seoImageUrl": seoImage.asset->url, "heroImage": select(defined(heroImage.asset) => { "url": heroImage.asset->url, "alt": heroImage.alt }),
+  eyebrow, heroTitle, heroAccent, heroSummary, seoTitle, seoDescription, "seoImageUrl": seoImage.asset->url, "heroImage": select(defined(heroImage.asset) => { "url": heroImage.asset->url, "alt": heroImage.alt }),
   introLabel, introTitle, introAccent, introBody,
   featureLabel, featureTitle, featureAccent, cards[]{number, title, body, "image": select(defined(image.asset) => { "url": image.asset->url, "alt": image.alt })},
   panelLabel, panelTitle, panelAccent, panelHeading, panelBody, panelItems[]{number, title, body, "image": select(defined(image.asset) => { "url": image.asset->url, "alt": image.alt })},
@@ -43,114 +41,153 @@ const homePageQuery = `*[_id == "homePage"][0]{
   heroStats[]{label, value},
   leadership{label, title, accent, "image": image.asset->url, "imageAlt": image.alt, paragraphs, signoff, name, role},
   principal{label, title, accent, mission, quoteLead, quote, "image": image.asset->url, "imageAlt": image.alt, leftParagraphs, rightParagraphs, signoff, name, qualifications},
-  notice{label, eventLabel, title, summary, updatedAt, viewMoreLabel, viewMoreHref},
+  notice{label, viewMoreLabel},
   community{"image": image.asset->url, "imageAlt": image.alt, title, subtitle, gallery[]{"image": image.asset->url, "alt": image.alt, caption}},
   viewpoint{label, title, accent, lead, body},
   highlights[]{title, body, href}
 }`
 
-function populatedFields<T extends object>(content: T | null): Partial<T> {
-  // Sanity returns explicitly empty fields as null. Do not let those values
-  // replace the site's safe defaults, especially for arrays rendered with map.
-  return Object.fromEntries(Object.entries(content ?? {}).filter(([, value]) => value != null)) as Partial<T>
+// Sanity projects unset nested fields as null, including paragraph arrays.
+function clean(value: unknown, key = ''): unknown {
+  if (value == null) return undefined
+  const paragraphs = ['leftParagraphs', 'rightParagraphs', 'paragraphs', 'introParagraphs', 'introBody'].includes(key)
+  if ((paragraphs || Object.hasOwn(requiredFields, key)) && !Array.isArray(value)) return undefined
+  if (typeof value === 'string') {
+    if (!value.trim() || (/href$/i.test(key) && !validLink(value))) return undefined
+    if (['directionsUrl', 'mapEmbedUrl'].includes(key) && (!validLink(value) || !value.startsWith('https://'))) return undefined
+    return value
+  }
+  if (Array.isArray(value)) {
+    const fields = requiredFields[key] ?? []
+    const items = value.map(item => clean(item)).filter(item => {
+      if (!item) return false
+      if (paragraphs) return typeof item === 'string'
+      if (!fields.length) return true
+      return typeof item === 'object' && fields.every(field => field in item)
+    })
+    return items.length ? items : undefined
+  }
+  if (typeof value !== 'object') return value
+  const result: Record<string, unknown> = {}
+  for (const [field, entry] of Object.entries(value)) {
+    const cleaned = clean(entry, field)
+    if (cleaned !== undefined) result[field] = cleaned
+  }
+  return result
 }
 
-export async function getCmsPage<T extends MarketingPageContent>(slug: string, fallback: T): Promise<T> {
-  if (!sanityClient) return fallback
+const requiredFields: Record<string, string[]> = {
+  navigation: ['label', 'href'], exploreLinks: ['label', 'href'], resourceLinks: ['label', 'href'],
+  footerExplore: ['label', 'href'], footerResources: ['label', 'href'],
+  socialLinks: ['label', 'href', 'platform'], highlights: ['title', 'href'],
+  heroSlides: ['image'], gallery: ['image'], heroStats: ['label'],
+  cards: ['title'], panelItems: ['title'], steps: ['title'],
+}
 
+async function read<T>(query: string, tag: string, params: Record<string, string> = {}): Promise<T | undefined> {
+  if (!sanityClient) return
   try {
-    const page = await sanityClient.fetch<CmsPage | null>(pageQuery, { slug }, { next: { revalidate: 60, tags: ['cms-page', `cms-page-${slug}`] } })
-    return page ? { ...fallback, ...populatedFields(page) } : fallback
+    const data = await sanityClient.fetch(query, params, { next: { revalidate: 60, tags: [tag] } })
+    return clean(data) as T | undefined
   } catch {
-    return fallback
+    console.error(`Failed to load Sanity content for ${tag}. Check dataset access and query configuration.`)
   }
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
-  if (!sanityClient) return defaultSiteSettings
-
-  try {
-    const settings = await sanityClient.fetch<CmsSiteSettings | null>(siteSettingsQuery, {}, { next: { revalidate: 60, tags: ['site-settings'] } })
-    return settings ? { ...defaultSiteSettings, ...populatedFields(settings) } : defaultSiteSettings
-  } catch {
-    return defaultSiteSettings
-  }
+export async function getCmsPage(slug: string, fallback: MarketingPageContent): Promise<MarketingPageContent> {
+  const page = await read<Partial<MarketingPageContent>>(pageQuery, 'cms-page-' + slug, { slug })
+  return { ...fallback, ...page }
 }
 
-export async function getFooterSettings(): Promise<FooterSettings> {
-  if (!sanityClient) return defaultFooterSettings
-
-  try {
-    const footer = await sanityClient.fetch<CmsFooterSettings | null>(footerSettingsQuery, {}, { next: { revalidate: 60, tags: ['footer-settings'] } })
-    if (!footer) return defaultFooterSettings
-
-    return {
-      ...defaultFooterSettings,
-      ...populatedFields(footer),
-      exploreLinks: footer.exploreLinks?.length ? footer.exploreLinks : defaultFooterSettings.exploreLinks,
-      resourceLinks: footer.resourceLinks?.length ? footer.resourceLinks : defaultFooterSettings.resourceLinks,
-      socialLinks: footer.socialLinks?.length ? footer.socialLinks : defaultFooterSettings.socialLinks,
-    }
-  } catch {
-    return defaultFooterSettings
-  }
+type LegacyLinks = {
+  footerExplore?: SiteSettings['navigation']
+  footerResources?: SiteSettings['navigation']
+  footerMotto?: string
 }
 
-export async function getHomeContent(): Promise<HomeContent> {
-  if (!sanityClient) return defaultHomeContent
-
-  try {
-    const [content, featuredNotice] = await Promise.all([
-      sanityClient.fetch<CmsHomeContent | null>(homePageQuery, {}, { next: { revalidate: 60, tags: ['home-page'] } }),
-      sanityClient.fetch<CmsNotice | null>(`*[_type == "notice" && featured == true] | order(publishedAt desc)[0]{title, category, summary, publishedAt, featured}`, {}, { next: { revalidate: 60, tags: ['notices'] } }),
-    ])
-    if (!content) return defaultHomeContent
-    return {
-      ...defaultHomeContent,
-      ...populatedFields(content),
-      leadership: { ...defaultHomeContent.leadership, ...(content.leadership ?? {}) },
-      principal: { ...defaultHomeContent.principal, ...(content.principal ?? {}) },
-      notice: { ...defaultHomeContent.notice, ...(content.notice ?? {}), ...(featuredNotice ? { title: featuredNotice.title ?? defaultHomeContent.notice.title, eventLabel: featuredNotice.category ?? defaultHomeContent.notice.eventLabel, summary: featuredNotice.summary ?? defaultHomeContent.notice.summary, updatedAt: featuredNotice.publishedAt ?? defaultHomeContent.notice.updatedAt } : {}) },
-      community: { ...defaultHomeContent.community, ...(content.community ?? {}), gallery: content.community?.gallery?.length ? content.community.gallery : defaultHomeContent.community.gallery },
-      viewpoint: { ...defaultHomeContent.viewpoint, ...(content.viewpoint ?? {}) },
-      highlights: content.highlights?.length ? content.highlights : defaultHomeContent.highlights,
-    }
-  } catch {
-    return defaultHomeContent
+export const getSettings = cache(async function getSettings() {
+  const [site, footer] = await Promise.all([
+    read<Partial<SiteSettings> & LegacyLinks>(siteSettingsQuery, 'site-settings'),
+    read<Partial<FooterSettings>>(footerSettingsQuery, 'footer-settings'),
+  ])
+  // Retain older published documents until editors move shared values into Site settings.
+  const { footerExplore, footerResources, footerMotto, ...current } = site ?? {}
+  const settings: SiteSettings = {
+    ...defaultSiteSettings,
+    ...current,
+    schoolName: current.schoolName ?? footer?.schoolName ?? defaultSiteSettings.schoolName,
+    tagline: current.tagline ?? footer?.tagline ?? defaultSiteSettings.tagline,
+    logoUrl: current.logoUrl ?? footer?.logoUrl,
+    addressLineOne: current.addressLineOne ?? footer?.addressLineOne ?? defaultSiteSettings.addressLineOne,
+    addressLineTwo: current.addressLineTwo ?? footer?.addressLineTwo ?? defaultSiteSettings.addressLineTwo,
+    directionsUrl: current.directionsUrl ?? footer?.directionsUrl ?? defaultSiteSettings.directionsUrl,
+    mapEmbedUrl: current.mapEmbedUrl ?? footer?.mapEmbedUrl ?? defaultSiteSettings.mapEmbedUrl,
+    socialLinks: (current.socialLinks ?? footer?.socialLinks ?? defaultSiteSettings.socialLinks)
+      .filter(link => validProfile(link.href)),
   }
-}
+  const { schoolName, tagline, logoUrl, addressLineOne, addressLineTwo, directionsUrl, mapEmbedUrl, socialLinks } = settings
+  const footerSettings: FooterSettings = {
+    ...defaultFooterSettings, ...footer,
+    schoolName, tagline, logoUrl, addressLineOne, addressLineTwo, directionsUrl, mapEmbedUrl, socialLinks,
+    motto: footer?.motto ?? footerMotto ?? defaultFooterSettings.motto,
+    exploreLinks: footer?.exploreLinks ?? footerExplore ?? defaultFooterSettings.exploreLinks,
+    resourceLinks: footer?.resourceLinks ?? footerResources ?? defaultFooterSettings.resourceLinks,
+  }
+  return { settings, footerSettings }
+})
+
+export const getHomeContent = cache(async function getHomeContent(): Promise<HomeContent> {
+  const content = await read<Partial<HomeContent>>(homePageQuery, 'home-page')
+  const base = defaultHomeContent
+  if (!content) return base
+  const slides = content.heroSlides ?? base.heroSlides
+  return {
+    ...base, ...content,
+    heroSlides: [{ ...base.heroSlides[0], ...slides[0] }, ...slides.slice(1)],
+    leadership: { ...base.leadership, ...content.leadership },
+    principal: { ...base.principal, ...content.principal },
+    notice: { ...base.notice, ...content.notice },
+    community: { ...base.community, ...content.community },
+    viewpoint: { ...base.viewpoint, ...content.viewpoint },
+  }
+})
 
 export async function getFacultyMembers(): Promise<FacultyMember[]> {
-  if (!sanityClient) return []
-  try {
-    return await sanityClient.fetch<FacultyMember[]>(`*[_type == "facultyMember"] | order(displayOrder asc){name, role, qualifications, bio, displayOrder, "photo": select(defined(photo.asset) => { "url": photo.asset->url, "alt": photo.alt })}`, {}, { next: { revalidate: 60, tags: ['faculty-members'] } })
-  } catch {
-    return []
-  }
+  const members = await read<FacultyMember[]>(`*[_type == "facultyMember"] | order(displayOrder asc){
+    name, role, qualifications, bio, displayOrder,
+    "photo": select(defined(photo.asset) => { "url": photo.asset->url, "alt": photo.alt })
+  }`, 'faculty-members')
+  return members?.filter(member => member.name && member.role) ?? []
 }
 
-export async function getPageMetadata(slug: string, fallback: MarketingPageContent) {
-  if (!sanityClient) return fallback
-  try {
-    const page = await sanityClient.fetch<Pick<MarketingPageContent, 'seoTitle' | 'seoDescription' | 'seoImageUrl'> | null>(`*[_type == "page" && slug.current == $slug][0]{seoTitle, seoDescription, "seoImageUrl": seoImage.asset->url}`, { slug }, { next: { revalidate: 60, tags: ['cms-page', `cms-page-${slug}`] } })
-    return page ? { ...fallback, ...populatedFields(page) } : fallback
-  } catch {
-    return fallback
-  }
-}
+// Prefer the fixed ID, retaining the newest legacy document until the singleton is published.
+const singletonQuery = `*[_type == $type] | order((_id == $type) desc, _updatedAt desc)[0]`
 
 export async function getAdmissionContent(): Promise<AdmissionContent> {
-  if (!sanityClient) return defaultAdmissionContent
-  try {
-    const content = await sanityClient.fetch<Partial<AdmissionContent> | null>(`*[_id == "admissionPage"][0]{...}`, {}, { next: { revalidate: 60, tags: ['admission-page'] } })
-    return content ? { ...defaultAdmissionContent, ...populatedFields(content), steps: content.steps?.length ? content.steps : defaultAdmissionContent.steps } : defaultAdmissionContent
-  } catch { return defaultAdmissionContent }
+  const data = await read<Partial<AdmissionContent>>(singletonQuery, 'admission-page', { type: 'admissionPage' })
+  return { ...defaultAdmissionContent, ...data }
 }
 
 export async function getContactContent(): Promise<ContactContent> {
-  if (!sanityClient) return defaultContactContent
+  const data = await read<Partial<ContactContent>>(singletonQuery, 'contact-page', { type: 'contactPage' })
+  return { ...defaultContactContent, ...data }
+}
+
+export async function getNotices(preview = false): Promise<Notice[] | null> {
+  if (!sanityClient) return []
+  // Keep rich text intact, including empty mark arrays. Never send the full body to the homepage.
+  const query = `*[_type == "notice" && defined(title)] | order(coalesce(publishedAt, _createdAt) desc){
+    _id, title, summary, featured, eventDate, expiresAt,
+    "category": coalesce(category, "Notice"), "publishedAt": coalesce(publishedAt, _createdAt),
+    "attachment": attachment.asset->{url, originalFilename}
+    ${preview ? '' : ', body'}
+  }`
   try {
-    const content = await sanityClient.fetch<Partial<ContactContent> | null>(`*[_id == "contactPage"][0]{...}`, {}, { next: { revalidate: 60, tags: ['contact-page'] } })
-    return content ? { ...defaultContactContent, ...populatedFields(content), visitLines: content.visitLines?.length ? content.visitLines : defaultContactContent.visitLines } : defaultContactContent
-  } catch { return defaultContactContent }
+    const items = await sanityClient.fetch<Notice[]>(query, {}, { next: { revalidate: 60, tags: ['notices'] } })
+    const now = Date.now()
+    return items.filter(item => isActive(item, now))
+  } catch {
+    console.error('Could not load Sanity notices.')
+    return null
+  }
 }

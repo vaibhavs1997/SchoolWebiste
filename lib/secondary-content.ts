@@ -37,7 +37,6 @@ export type ContactContent = {
   phoneLabel: string
   emailLabel: string
   visitLabel: string
-  visitLines: string[]
   ctaLabel: string
   ctaHref: string
 }
@@ -83,7 +82,6 @@ export const defaultContactContent: ContactContent = {
   phoneLabel: 'Call',
   emailLabel: 'Email',
   visitLabel: 'Visit',
-  visitLines: ['Hatsari road, Aliganj (Etah)', '300 Mtr. away from Hatsari crossing', '207247 Uttar Pradesh'],
   ctaLabel: 'Start an admission enquiry →',
   ctaHref: '/admission',
 }

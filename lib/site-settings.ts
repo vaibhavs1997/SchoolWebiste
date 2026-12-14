@@ -19,9 +19,6 @@ export type SiteSettings = {
   announcementLinkLabel: string
   announcementLinkHref: string
   navigation: NavigationItem[]
-  footerExplore: NavigationItem[]
-  footerResources: NavigationItem[]
-  footerMotto: string
   addressLineOne: string
   addressLineTwo: string
   directionsUrl: string
@@ -66,27 +63,11 @@ export const defaultSiteSettings: SiteSettings = {
     { href: '/student', label: 'Student' },
     { href: '/entrance-exam', label: 'Entrance Exam' },
   ],
-  footerExplore: [
-    { href: '/about-us', label: 'About us' },
-    { href: '/entrance-exam', label: 'Learning' },
-    { href: '/student', label: 'Campus life' },
-    { href: '/faculty', label: 'Updates' },
-  ],
-  footerResources: [
-    { href: '/admission', label: 'Admissions' },
-    { href: '/about-us#documents', label: 'Documents' },
-    { href: '/student#gallery', label: 'Gallery' },
-    { href: '/contact', label: 'Contact us' },
-  ],
-  footerMotto: 'An international school with an Indian mind, heart and soul.',
   addressLineOne: 'Hatsari Road, Aliganj (Etah)',
   addressLineTwo: 'Uttar Pradesh · 207247',
   directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Hatsari+Road%2C+Aliganj%2C+Etah',
   mapEmbedUrl: 'https://www.google.com/maps?q=Hatsari%20Road%2C%20Aliganj%2C%20Etah%2C%20Uttar%20Pradesh%20207247&output=embed',
   socialLinks: [
-    { label: 'Instagram', href: 'https://www.instagram.com/', platform: 'instagram' },
-    { label: 'Facebook', href: 'https://www.facebook.com/', platform: 'facebook' },
-    { label: 'YouTube', href: 'https://www.youtube.com/', platform: 'youtube' },
     { label: 'WhatsApp', href: 'https://wa.me/917830122354', platform: 'whatsapp' },
   ],
 }
@@ -94,11 +75,20 @@ export const defaultSiteSettings: SiteSettings = {
 export const defaultFooterSettings: FooterSettings = {
   schoolName: defaultSiteSettings.schoolName,
   tagline: defaultSiteSettings.tagline,
-  motto: defaultSiteSettings.footerMotto,
+  motto: 'An international school with an Indian mind, heart and soul.',
   exploreTitle: 'Explore',
-  exploreLinks: defaultSiteSettings.footerExplore,
+  exploreLinks: [
+    { href: '/about-us', label: 'About us' },
+    { href: '/faculty', label: 'Faculty' },
+    { href: '/student', label: 'Student life' },
+    { href: '/entrance-exam', label: 'Entrance exam' },
+  ],
   resourcesTitle: 'Resources',
-  resourceLinks: defaultSiteSettings.footerResources,
+  resourceLinks: [
+    { href: '/admission', label: 'Admissions' },
+    { href: '/notices', label: 'Notices & circulars' },
+    { href: '/contact', label: 'Contact us' },
+  ],
   socialTitle: 'Follow along',
   socialLinks: defaultSiteSettings.socialLinks,
   visitTitle: 'Visit us',

@@ -17,9 +17,9 @@ Open `http://localhost:3000`.
 2. Create a `production` dataset and copy `.env.example` to `.env.local`.
 3. Add the Sanity project ID, dataset, a read token (only needed for a private dataset), and a strong revalidation secret.
 4. Run `npm.cmd run dev` and open `http://localhost:3000/studio`.
-5. In **Site settings**, create the single settings document and enter the header, footer, contact, map, social, and navigation details.
-6. Create the singleton **Home page**, **Admissions page**, and **Contact page** documents.
-7. Add content in **Website pages**, **Notices & events**, and **Faculty members**.
+5. Open **Site settings** for the school name, logo, contact details, address, map, social profiles and menu. **Footer settings** controls footer headings, links, motto and copyright.
+6. Open **Home page**, **Admissions** and **Contact** directly in the sidebar. Each opens a single document. Where an older Admissions or Contact document exists, the latest legacy version remains visible until you publish the new fixed-ID document. Copy any desired legacy content before publishing.
+7. Add content in **Website pages**, **Notices, circulars & events**, and **Faculty members**. Without a project ID the Studio opens a browser-only demo. Its changes are never published.
 
 ### Publishing changes
 
@@ -31,13 +31,16 @@ Published content is fetched with a short cache period. For immediate production
 
 The webhook verifies Sanity's signature and revalidates the site layout and its pages.
 
-### CMS coverage
+### Editor guide
 
-- **Site settings** controls the admissions strip, navigation, logo, school identity, phone, footer links, address, map, and social profiles.
-- **Home page** controls the homepage hero carousel, calls to action, leadership and principal messages, notices, community content, the community image carousel, point-of-view section, and highlight items.
-- **Home page → Community feature → Community carousel images** controls the community carousel. Editors can upload, reorder, caption, and add alt text to each slide.
-- **Website pages** controls the full hero, SEO metadata, introductory, feature-card, detail-panel, and CTA content for About Us, Faculty, Student, and Entrance Exam pages. Each page has a **Hero image**, and each feature card can have an optional image. In Sanity Studio, image fields provide upload, replace, remove, crop, hotspot, and media-library selection controls.
-- **Admissions page** and **Contact page** control the remaining route content and SEO metadata.
-- **Notices & events** and **Faculty members** are rendered from Sanity on the public site. Mark one notice as **Show on home page** to feature it on the homepage.
+- **Website pages** accepts one document per supported slug. Use `about-us`, `faculty`, `student` or `entrance-exam`. Links can use existing site paths or full HTTPS addresses.
+- **Home page** controls the first slide's heading and buttons, leadership, notice panel labels, community gallery, viewpoint and explore cards. Use **Notices, circulars & events** to publish the updates themselves.
+- **Notices, circulars & events** feeds `/notices`. Enter a headline, summary and publication time. Optionally add full text and an existing Sanity file upload. Only attach files intended for public download. Schedule visibility on the site with **Publish date** and **Hide after**. Published documents and files in a public dataset can still be read directly outside these times.
+- On the homepage, circulars share the Notices tab. Each tab displays the newest featured update, falling back to the newest active one. Click its title to read the full item. Events expire at the end of their event date in India unless an explicit expiry overrides it. Other items remain until their expiry or unpublication. Time changes appear on cache refresh, normally after 60 seconds and a new request.
+- **Faculty members** are ordered by display order. Publish the name and role to show each profile.
 
-Until the Sanity variables are configured, pages use the built-in content fallbacks in `lib/site-content.ts`, `lib/home-content.ts`, and `lib/secondary-content.ts`.
+### Verification
+
+Use Node 24 and run `npm ci`, `npm test`, `npm run lint` and `npm run build`. The tests evaluate the application queries against local fixtures and compile the Sanity schemas. They never publish to Sanity.
+
+For an authenticated publishing check, use a staging dataset. Publish a test circular with an attachment, an event and a change to Admissions and Contact. Check both homepage tabs, the full notice, its download, and both updated pages. Confirm the circular disappears after expiry and cache refresh. Remove staging test content afterwards.

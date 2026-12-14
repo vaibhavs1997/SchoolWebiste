@@ -57,12 +57,7 @@ export type PrincipalContent = {
 
 export type HomeNoticeContent = {
   label: string
-  eventLabel: string
-  title: string
-  summary: string
-  updatedAt: string
   viewMoreLabel: string
-  viewMoreHref: string
 }
 
 export type CommunityContent = {
@@ -166,12 +161,7 @@ export const defaultHomeContent: HomeContent = {
   },
   notice: {
     label: 'Notice / Events',
-    eventLabel: 'Notice',
-    title: 'HOLIDAY',
-    summary: 'Holiday Notice — Respected parents, this is to inform you all that school will remain closed for all students on 4th September 2026.',
-    updatedAt: '2026-09-03 12:00:00',
-    viewMoreLabel: 'View more',
-    viewMoreHref: '/student',
+    viewMoreLabel: 'View all',
   },
   community: {
     image: '/assets/Director.png',

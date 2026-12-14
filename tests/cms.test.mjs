@@ -1,0 +1,136 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { renderToStaticMarkup } from 'react-dom/server'
+import ts from 'typescript'
+import { registerHooks } from 'node:module'
+import { evaluate, parse } from 'groq-js'
+import { createSchema } from 'sanity'
+
+// Resolve the application alias in Node's built-in TypeScript runner.
+registerHooks({
+  load(url, context, next) {
+    if (!url.endsWith('.tsx')) return next(url, context)
+    const { outputText } = ts.transpileModule(readFileSync(new URL(url), 'utf8'), {
+      compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    })
+    return { format: 'module', shortCircuit: true, source: outputText }
+  },
+  resolve(specifier, context, next) {
+    if (!specifier.startsWith('@/')) return next(specifier, context)
+    return next(new URL('../' + specifier.slice(2) + '.ts', import.meta.url).href, context)
+  },
+})
+
+process.env.NEXT_PUBLIC_SANITY_PROJECT_ID = 'test'
+const { sanityClient } = await import('../sanity/lib/client.ts')
+const cms = await import('../sanity/lib/queries.ts')
+const { isActive, downloadUrl } = await import('../lib/notices.ts')
+const { validLink } = await import('../lib/site-links.ts')
+const { marketingPages } = await import('../lib/site-content.ts')
+const { schemaTypes } = await import('../sanity/schemaTypes/index.ts')
+
+function fixture(dataset) {
+  sanityClient.fetch = async (query, params) => {
+    const result = await evaluate(parse(query), { dataset, params })
+    return result.get()
+  }
+}
+
+test('Studio schemas compile and shared details have one owner', () => {
+  const schema = createSchema({ name: 'school', types: schemaTypes })
+  const errors = schema._validation.flatMap(issue => issue.problems.filter(p => p.severity === 'error'))
+  assert.deepEqual(errors, [])
+  assert.ok(schema.get('notice').fields.some(field => field.name === 'expiresAt'))
+  assert.ok(!schema.get('footerSettings').fields.some(field => field.name === 'schoolName'))
+})
+
+test('legacy documents work until fixed IDs are published', async () => {
+  for (const [type, load] of [['admissionPage', cms.getAdmissionContent], ['contactPage', cms.getContactContent]]) {
+    const docs = [{ _id: 'legacy', _type: type, heroTitle: 'Legacy', _updatedAt: '2030-01-01' }]
+    fixture(docs)
+    assert.equal((await load()).heroTitle, 'Legacy')
+    docs.push({ _id: type, _type: type, heroTitle: 'Current', _updatedAt: '2025-01-01' })
+    assert.equal((await load()).heroTitle, 'Current')
+  }
+})
+
+test('incomplete sections, image references, invalid buttons and cards use safe defaults', async () => {
+  fixture([{ _id: 'homePage', leadership: { name: 'Director', paragraphs: null },
+    principal: { leftParagraphs: [null, 'Good'], rightParagraphs: [] },
+    community: { gallery: [{}] }, heroSlides: [{}], highlights: [{ href: '/missing' }],
+    primaryCtaHref: '/broken' },
+    { _type: 'page', slug: { current: 'faculty' }, cards: [null, {}, { title: 'Kept' }] },
+    { _type: 'facultyMember', name: 'Incomplete' },
+    { _type: 'admissionPage', steps: [{}] }])
+  const home = await cms.getHomeContent()
+  assert.equal(home.leadership.name, 'Director')
+  assert.ok(home.leadership.paragraphs.length)
+  assert.deepEqual(home.principal.leftParagraphs, ['Good'])
+  assert.ok(home.principal.rightParagraphs.length)
+  assert.ok(home.community.gallery[0].image && home.heroSlides[0].image)
+  assert.equal(home.primaryCtaHref, '/admission')
+  assert.ok(home.highlights.every(item => validLink(item.href)))
+  assert.deepEqual((await cms.getCmsPage('faculty', marketingPages.faculty)).cards, [{ title: 'Kept' }])
+  assert.deepEqual(await cms.getFacultyMembers(), [])
+  assert.ok((await cms.getAdmissionContent()).steps[0].title)
+})
+
+test('header, contact and footer share identity, address and working links', async () => {
+  fixture([{ _id: 'siteSettings', schoolName: 'Test', addressLineOne: 'Shared address',
+    navigation: [{ label: 'Missing', href: '/wrong' }, { label: 'OK', href: '/notices' }] },
+    { _id: 'footerSettings', schoolName: 'Old', addressLineOne: 'Old', resourceLinks: [{}] }])
+  const { settings, footerSettings } = await cms.getSettings()
+  assert.equal(footerSettings.schoolName, 'Test')
+  assert.equal(footerSettings.addressLineOne, settings.addressLineOne)
+  assert.equal(settings.navigation.length, 1)
+  assert.ok(footerSettings.resourceLinks.some(link => link.href === '/notices'))
+  for (const link of ['/student#gallery', '/about-us#documents', '//other.example', 'javascript:void(0)']) {
+    assert.equal(validLink(link), false)
+  }
+})
+
+test('scheduled publication, expiry boundaries and end of event day in India', () => {
+  const event = { title: 'Meet', category: 'Event', publishedAt: '2026-02-01', eventDate: '2026-02-08' }
+  assert.equal(isActive(event, Date.parse('2026-01-31')), false)
+  assert.equal(isActive(event, Date.parse('2026-02-08T18:29:59Z')), true)
+  assert.equal(isActive(event, Date.parse('2026-02-08T18:30:00Z')), false)
+  assert.equal(isActive({ ...event, expiresAt: '2026-02-05' }, Date.parse('2026-02-05')), false)
+})
+
+test('notice feed resolves file references, preserves rich text and excludes expired updates', async () => {
+  const item = { _type: 'notice', _id: 'active', title: 'Exam', publishedAt: '2020-01-01',
+    body: [{ _type: 'block', children: [], markDefs: [] }], attachment: { asset: { _ref: 'file' } } }
+  fixture([item, { ...item, _id: 'old', expiresAt: '2021-01-01' },
+    { ...item, _id: 'future', publishedAt: '2099-01-01' },
+    { _id: 'file', url: 'https://cdn.sanity.io/files/test/production/sample.pdf', originalFilename: 'Exam dates.pdf' }])
+  const items = await cms.getNotices()
+  assert.deepEqual(items.map(i => i._id), ['active'])
+  assert.deepEqual(items[0].body, item.body)
+  assert.equal(new URL(downloadUrl(items[0].attachment)).searchParams.get('dl'), 'Exam dates.pdf')
+  assert.equal((await cms.getNotices(true))[0].body, undefined)
+})
+
+test('notice page renders current circulars, body, stable anchor and named download', async () => {
+  const { default: NoticesPage } = await import('../app/(site)/notices/page.tsx')
+  const circular = {
+    _id: 'circular-1', _type: 'notice', category: 'Circular', publishedAt: '2025-01-02',
+    title: 'Holiday dates', summary: 'Calendar update', attachment: { asset: { _ref: 'attachment' } },
+    body: [{ _type: 'block', _key: 'a', style: 'normal', markDefs: [],
+      children: [{ _type: 'span', _key: 'b', marks: ['strong'], text: 'Term dates' }] }],
+  }
+  fixture([circular, { ...circular, _id: 'expired', title: 'Old update', expiresAt: '2025-01-03' },
+    { _id: 'attachment', url: 'https://cdn.sanity.io/files/test/production/dates.pdf', originalFilename: 'calendar.pdf' }])
+  const html = renderToStaticMarkup(await NoticesPage())
+  assert.match(html, /id="circular-1"/)
+  assert.match(html, /<strong>Term dates<\/strong>/)
+  assert.match(html, /dates.pdf\?dl=calendar.pdf/)
+  assert.doesNotMatch(html, /Old update/)
+})
+
+test('CMS outage returns page fallbacks and a distinct unavailable feed', async t => {
+  t.mock.method(console, 'error', () => {})
+  sanityClient.fetch = async () => { throw new Error('Offline') }
+  assert.ok((await cms.getHomeContent()).heroSlides.length)
+  assert.equal(await cms.getNotices(), null)
+})

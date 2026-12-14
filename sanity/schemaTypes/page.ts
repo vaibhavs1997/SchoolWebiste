@@ -1,3 +1,4 @@
+import { checkLink, pageSlugs } from '@/lib/site-links'
 import { defineField, defineType } from 'sanity'
 
 export const page = defineType({
@@ -6,10 +7,12 @@ export const page = defineType({
   type: 'document',
   fields: [
     defineField({ name: 'title', title: 'Internal title', description: 'Editor-facing name for this page. It may be used to generate the route slug.', type: 'string', validation: (rule) => rule.required() }),
-    defineField({ name: 'slug', title: 'Route', description: 'URL segment used to find this page, for example about-us or student.', type: 'slug', options: { source: 'title', maxLength: 96 }, validation: (rule) => rule.required() }),
+    defineField({ name: 'slug', title: 'Route', description: 'Use about-us, faculty, student or entrance-exam. Each route has one page.', type: 'slug', options: { source: 'title', maxLength: 96 }, validation: rule => rule.required().custom(value => !value || pageSlugs.includes(value.current ?? '') || 'Choose an existing school page route.') }),
     defineField({ name: 'seoTitle', title: 'SEO title', description: 'Optional browser and search-result title.', type: 'string' }),
     defineField({ name: 'seoDescription', title: 'SEO description', description: 'Optional search-result summary. Aim for one clear sentence of about 150 characters.', type: 'text', rows: 3 }),
     defineField({ name: 'seoImage', title: 'Social sharing image', description: 'Optional image shown when this page is shared on social media.', type: 'image', options: { hotspot: true }, fields: [defineField({ name: 'alt', title: 'Alternative text', description: 'Describe the social image for accessibility.', type: 'string' })] }),
+    defineField({ name: 'eyebrow', title: 'Hero label', type: 'string' }),
+    defineField({ name: 'introLabel', title: 'Introduction label', type: 'string' }),
     defineField({ name: 'heroTitle', title: 'Hero title', description: 'Main heading shown at the top of the page.', type: 'string' }),
     defineField({ name: 'heroAccent', title: 'Hero accent text', description: 'Second line of the hero heading, shown in the accent style.', type: 'string' }),
     defineField({ name: 'heroSummary', title: 'Hero summary', description: 'Short introduction below the hero heading.', type: 'text', rows: 3 }),
@@ -39,6 +42,6 @@ export const page = defineType({
     defineField({ name: 'cta', title: 'Call-to-action title', description: 'Closing call-to-action heading.', type: 'string' }),
     defineField({ name: 'ctaAccent', title: 'Call-to-action accent', description: 'Accent portion of the closing heading.', type: 'string' }),
     defineField({ name: 'ctaLabel', title: 'Call-to-action label', description: 'Text shown on the closing button.', type: 'string' }),
-    defineField({ name: 'ctaHref', title: 'Call-to-action link', description: 'Internal path or full URL opened by the closing button.', type: 'string' }),
+    defineField({ validation: rule => rule.custom(checkLink), name: 'ctaHref', title: 'Call-to-action link', description: 'Internal path or full URL opened by the closing button.', type: 'string' }),
   ],
 })

@@ -1,3 +1,4 @@
+import { checkLink } from '@/lib/site-links'
 import { defineField, defineType } from 'sanity'
 
 export const homePage = defineType({
@@ -9,7 +10,7 @@ export const homePage = defineType({
     defineField({ name: 'seoDescription', title: 'SEO description', description: 'Optional search-result summary. Aim for one clear sentence of about 150 characters.', type: 'text', rows: 3 }),
     defineField({ name: 'heroEyebrow', title: 'Hero label', description: 'Small label shown above the main homepage hero heading.', type: 'string' }),
     defineField({
-      name: 'heroSlides', title: 'Hero slides', description: 'Upload 1–5 images in order. The first slide displays the homepage text and calls to action; slides from the second onward display image-only.', type: 'array', validation: (rule) => rule.min(1).max(5), of: [{ type: 'object', fields: [
+      name: 'heroSlides', title: 'Hero slides', description: 'Upload 1–5 images in order. The first slide displays the homepage text and calls to action; slides from the second onward display image-only.', type: 'array', validation: (rule) => rule.min(1).max(5).custom(slides => !slides?.length || Boolean((slides[0] as { heading?: string })?.heading?.trim()) || 'Enter a heading on the first slide.'), of: [{ type: 'object', fields: [
         defineField({
           name: 'image', title: 'Background image', description: 'Upload a wide, high-quality image. Use the hotspot to choose the important area.', type: 'image', options: { hotspot: true }, validation: (rule) => rule.required(),
           fields: [defineField({ name: 'alt', title: 'Alternative text', type: 'string', description: 'Describe the image for screen-reader users.' })],
@@ -19,9 +20,9 @@ export const homePage = defineType({
       ] }],
     }),
     defineField({ name: 'primaryCtaLabel', title: 'Primary button label', description: 'Text for the bright primary button in the hero.', type: 'string' }),
-    defineField({ name: 'primaryCtaHref', title: 'Primary button link', description: 'Internal path such as /admission, or a full https:// URL.', type: 'string' }),
+    defineField({ validation: rule => rule.custom(checkLink), name: 'primaryCtaHref', title: 'Primary button link', description: 'Internal path such as /admission, or a full https:// URL.', type: 'string' }),
     defineField({ name: 'secondaryCtaLabel', title: 'Secondary button label', description: 'Text for the secondary text link in the hero.', type: 'string' }),
-    defineField({ name: 'secondaryCtaHref', title: 'Secondary button link', description: 'Internal path such as /about-us, or a full https:// URL.', type: 'string' }),
+    defineField({ validation: rule => rule.custom(checkLink), name: 'secondaryCtaHref', title: 'Secondary button link', description: 'Internal path such as /about-us, or a full https:// URL.', type: 'string' }),
     defineField({
       name: 'heroStats', title: 'Hero highlight items', description: 'Small facts shown at the bottom of every hero image. Add up to three.', type: 'array', validation: (rule) => rule.max(3), of: [{ type: 'object', fields: [
         defineField({ name: 'label', title: 'Label', description: 'Short highlighted fact, for example “Since 2020”.', type: 'string', validation: (rule) => rule.required() }),
@@ -52,14 +53,9 @@ export const homePage = defineType({
       defineField({ name: 'name', title: 'Name', description: 'Principal’s name.', type: 'string' }),
       defineField({ name: 'qualifications', title: 'Qualifications', description: 'Degrees or qualifications shown below the name.', type: 'string' }),
     ] }),
-    defineField({ name: 'notice', title: 'Homepage notice', description: 'Fallback notice presentation used when no featured notice is published.', type: 'object', fields: [
-      defineField({ name: 'label', title: 'Section label', description: 'Heading for the notice and events panel.', type: 'string' }),
-      defineField({ name: 'eventLabel', title: 'Tab label', description: 'Label shown on the active notice tab.', type: 'string' }),
-      defineField({ name: 'title', title: 'Title', description: 'Short notice title.', type: 'string' }),
-      defineField({ name: 'summary', title: 'Summary', description: 'Short notice text shown on the homepage.', type: 'text', rows: 4 }),
-      defineField({ name: 'updatedAt', title: 'Updated at', description: 'Date and time displayed below the notice.', type: 'datetime' }),
+    defineField({ name: 'notice', title: 'Notice panel labels', description: 'Publish updates under Notices, circulars & events.', type: 'object', fields: [
+      defineField({ name: 'label', title: 'Section heading', type: 'string' }),
       defineField({ name: 'viewMoreLabel', title: 'View more label', description: 'Text for the link below the notice.', type: 'string' }),
-      defineField({ name: 'viewMoreHref', title: 'View more link', description: 'Internal path where visitors can read more.', type: 'string' }),
     ] }),
     defineField({ name: 'community', title: 'Community feature', description: 'Image, heading and carousel content for the community panel.', type: 'object', fields: [
       defineField({ name: 'image', title: 'Image', description: 'Fallback or feature image for the community panel.', type: 'image', options: { hotspot: true }, fields: [defineField({ name: 'alt', title: 'Alternative text', description: 'Describe the image for screen readers.', type: 'string' })] }),
@@ -80,7 +76,7 @@ export const homePage = defineType({
     defineField({ name: 'highlights', title: 'Explore cards', description: 'Cards linking visitors to key areas of the website. Keep link paths valid.', type: 'array', of: [{ type: 'object', fields: [
       defineField({ name: 'title', title: 'Title', description: 'Card heading.', type: 'string', validation: (rule) => rule.required() }),
       defineField({ name: 'body', title: 'Description', description: 'One or two sentences explaining the destination.', type: 'text', rows: 3 }),
-      defineField({ name: 'href', title: 'Link', description: 'Internal path such as /faculty or /admission.', type: 'string', validation: (rule) => rule.required() }),
+      defineField({ validation: rule => rule.required().custom(checkLink), name: 'href', title: 'Link', description: 'Internal path such as /faculty or /admission.', type: 'string' }),
     ] }] }),
   ],
 })

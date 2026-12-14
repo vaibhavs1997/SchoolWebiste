@@ -7,6 +7,7 @@ export const sanityClient = projectId
       dataset,
       apiVersion,
       token: process.env.SANITY_API_READ_TOKEN,
-      useCdn: !process.env.SANITY_API_READ_TOKEN,
+      perspective: 'published',
+      useCdn: false,
     })
   : null
