@@ -250,10 +250,20 @@ test('all default marketing page calls to action and resources have supported de
     for (const resource of page.resources ?? []) assert.ok(validLink(resource.href))
   }
   const { settings, footerSettings } = await cms.getSettings()
-  for (const route of ['/gallery', '/facilities']) {
-    assert.ok(settings.navigation.some(link => link.href === route))
+  for (const route of ['/gallery', '/facilities', '/student']) {
+    assert.ok(!settings.navigation.some(link => link.href === route))
     assert.ok(footerSettings.exploreLinks.some(link => link.href === route))
   }
+})
+
+test('older CMS menus move school life links to the footer without duplicates', async () => {
+  fixture([
+    { _id: 'siteSettings', navigation: [{ href: '/gallery/', label: 'Gallery' }, { href: '/student', label: 'Life' }, { href: '/faculty', label: 'Faculty' }] },
+    { _id: 'footerSettings', exploreLinks: [{ href: '/gallery', label: 'Photos' }] },
+  ])
+  const { settings, footerSettings } = await cms.getSettings()
+  assert.deepEqual(settings.navigation.map(link => link.href), ['/faculty', '/documents'])
+  assert.deepEqual(footerSettings.exploreLinks.map(link => link.label), ['Photos', 'Life', 'Facilities'])
 })
 
 test('school media import reuses photos, preserves editorial work and creates drafts only once', async t => {

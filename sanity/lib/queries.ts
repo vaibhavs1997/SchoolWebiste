@@ -42,7 +42,7 @@ const homePageQuery = `*[_id == "homePage"][0]{
   sectionOrder, parentLabel, parentLinks[]{label, action, href},
   explore{label, title, accent, linkLabel}, admissions{label, title, accent, body, buttonLabel, href},
   readLabel, closeLabel,
-  heroSlides[]{"image": image.asset->url, "heading": coalesce(heading, title + " " + accent), description},
+  heroSlides[]{"image": image.asset->url, "alt": image.alt, "heading": coalesce(heading, title + " " + accent), description},
   primaryCtaLabel, primaryCtaHref, secondaryCtaLabel, secondaryCtaHref,
   heroStats[]{label, value},
   leadership{summary, label, title, accent, "image": image.asset->url, "imageAlt": image.alt, paragraphs, signoff, name, role},
@@ -156,6 +156,18 @@ export const getSettings = cache(async function getSettings() {
     exploreLinks: footer?.exploreLinks ?? footerExplore ?? defaultFooterSettings.exploreLinks,
     resourceLinks: footer?.resourceLinks ?? footerResources ?? defaultFooterSettings.resourceLinks,
   }
+  // Move older CMS menu entries too, preserving custom footer labels and order.
+  const footerOnly = new Set(['/student', '/facilities', '/gallery'])
+  const route = (href: string) => href.replace(/\/$/, '')
+  const placed = new Set(footerSettings.exploreLinks.map(link => route(link.href)))
+  const missing = [...settings.navigation, ...defaultFooterSettings.exploreLinks].filter(link => {
+    const path = route(link.href)
+    if (!footerOnly.has(path) || placed.has(path)) return false
+    placed.add(path)
+    return true
+  })
+  settings.navigation = settings.navigation.filter(link => !footerOnly.has(route(link.href)))
+  footerSettings.exploreLinks = [...footerSettings.exploreLinks, ...missing]
   return { settings, footerSettings }
 })
 

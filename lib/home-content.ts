@@ -2,6 +2,7 @@ import { communityPhotos } from '@/lib/school-photos'
 
 export type HomeHeroSlide = {
   image: string
+  alt?: string
   heading?: string
   description?: string
 }

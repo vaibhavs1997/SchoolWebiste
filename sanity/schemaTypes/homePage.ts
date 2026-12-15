@@ -66,13 +66,13 @@ export const homePage = defineType({
     defineField({ name: 'seoDescription', group: 'seo', title: 'SEO description', description: 'Optional search-result summary. Aim for one clear sentence of about 150 characters.', type: 'text', rows: 3 }),
     defineField({ name: 'heroEyebrow', group: 'hero', title: 'Hero label', description: 'Small label shown above the main homepage hero heading.', type: 'string' }),
     defineField({
-      name: 'heroSlides', group: 'hero', title: 'Hero slides', description: 'Upload 1–5 images in order. The buttons stay visible. Later slides use the first slide’s text unless you add their own.', type: 'array', validation: (rule) => rule.min(1).max(5).custom(slides => !slides?.length || Boolean((slides[0] as { heading?: string })?.heading?.trim()) || 'Enter a heading on the first slide.'), of: [{ type: 'object', fields: [
+      name: 'heroSlides', group: 'hero', title: 'Hero slides', description: 'Upload 1–5 images in order. Only the first slide shows the welcome text, buttons and facts. All later slides show the full photo.', type: 'array', validation: (rule) => rule.min(1).max(5).custom(slides => !slides?.length || Boolean((slides[0] as { heading?: string })?.heading?.trim()) || 'Enter a heading on the first slide.'), of: [{ type: 'object', fields: [
         defineField({
           name: 'image', title: 'Background image', description: 'Upload a wide, high-quality image. Use the hotspot to choose the important area.', type: 'image', options: { hotspot: true }, validation: (rule) => rule.required(),
           fields: [defineField({ name: 'alt', title: 'Alternative text', type: 'string', description: 'Describe the image for screen-reader users.' })],
         }),
-        defineField({ name: 'heading', title: 'Heading', description: 'Required for the first slide and optional for later slides.', type: 'text', rows: 2 }),
-        defineField({ name: 'description', title: 'Description', description: 'Later slides inherit the first description when left blank. Leave blank for image-only slides.', type: 'text', rows: 3 }),
+        defineField({ name: 'heading', title: 'Heading', description: 'Required and displayed only on the first slide.', type: 'text', rows: 2 }),
+        defineField({ name: 'description', title: 'Description', description: 'Displayed only on the first slide.', type: 'text', rows: 3 }),
       ] }],
     }),
     defineField({ name: 'primaryCtaLabel', group: 'hero', title: 'Primary button label', description: 'Text for the bright primary button in the hero.', type: 'string' }),
