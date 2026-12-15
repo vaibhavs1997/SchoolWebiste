@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { MarketingPage } from '@/components/marketing-page'
 import { marketingPages } from '@/lib/site-content'
@@ -10,5 +11,5 @@ export default async function FacultyPage() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getCmsPage('faculty', marketingPages.faculty)
-  return { title: content.seoTitle ?? 'Faculty', description: content.seoDescription, openGraph: content.seoImageUrl ? { images: [content.seoImageUrl] } : undefined }
+  return pageMetadata('/faculty', content.seoTitle ?? 'Faculty', content.seoDescription, content.seoImageUrl)
 }

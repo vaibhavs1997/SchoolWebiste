@@ -138,6 +138,7 @@ export const homePage = defineType({
       defineField({ name: 'accent', title: 'Accent title', description: 'Heading text displayed in the accent style.', type: 'string' }),
       defineField({ name: 'lead', title: 'Lead paragraph', description: 'Opening statement displayed with emphasis.', type: 'text', rows: 3 }),
       defineField({ name: 'body', title: 'Body paragraph', description: 'Supporting explanation for the section.', type: 'text', rows: 4 }),
+      defineField({ name: 'activities', title: 'Beyond the classroom', type: 'text', rows: 4 }),
     ] }),
     defineField({ name: 'highlights', group: 'school', title: 'Explore cards', description: 'Cards linking visitors to key areas of the website. Keep link paths valid.', type: 'array', of: [{ type: 'object', fields: [
       defineField({ name: 'title', title: 'Title', description: 'Card heading.', type: 'string', validation: (rule) => rule.required() }),

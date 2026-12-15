@@ -14,10 +14,10 @@ export type HomeHeroStat = {
 
 export const homeSections = {
   shortcuts: 'Parent quick links',
+  messages: 'Leadership messages',
   updates: 'Notices and campus gallery',
   viewpoint: 'School introduction',
   explore: 'Explore cards',
-  messages: 'Leadership messages',
   admissions: 'Admissions invitation',
 }
 export type HomeSection = keyof typeof homeSections
@@ -116,6 +116,7 @@ export type ViewpointContent = {
   accent: string
   lead: string
   body: string
+  activities: string
 }
 
 export type HomeHighlight = {
@@ -231,8 +232,9 @@ export const defaultHomeContent: HomeContent = {
     label: 'About GDIS',
     title: 'Learning in and',
     accent: 'beyond the classroom.',
-    lead: 'At G.D. International School in Aliganj, children learn through questions, projects and practice.',
-    body: 'In class, students work through problems together and explain their ideas. Art, sport and school activities give them other ways to express themselves and build friendships.',
+    lead: 'Since 2020, G.D. International School has welcomed families to our campus on Hatsari Road in Aliganj, Etah. We follow the CBSE curriculum.',
+    body: 'In class, we often ask, “How did you get that answer?” When two students solve a problem in different ways, they explain their steps, listen to each other and try out a classmate’s approach.',
+    activities: 'Our four houses bring students together for sports and creative projects. Whether they’re planning a rangoli design, rehearsing a dance or considering their next move in chess, children learn to make decisions and give each other time to contribute.',
   },
   highlights: [
     { title: 'About the school', body: 'Read about our history in Aliganj and the values that guide our teaching.', href: '/about-us' },

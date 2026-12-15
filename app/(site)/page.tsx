@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { HomeContent, HomeSection } from '@/lib/home-content'
@@ -110,6 +111,7 @@ export default async function HomePage() {
           <div className="text-lg leading-relaxed text-ink-soft">
             <p className="text-xl text-ink">{viewpoint.lead}</p>
             <p className="mt-5">{viewpoint.body}</p>
+            <p className="mt-5">{viewpoint.activities}</p>
           </div>
         </div>
       </section>
@@ -151,7 +153,7 @@ export default async function HomePage() {
     ),
   }
 
-  return <main>
+  return <main id="main-content" tabIndex={-1}>
     <HomeHero content={{ heroSlides, heroStats, heroEyebrow, primaryCtaHref, primaryCtaLabel, secondaryCtaHref, secondaryCtaLabel, scrollLabel }} />
     {content.sectionOrder.map(key => <div key={key} data-section={key}>{sections[key]}</div>)}
   </main>
@@ -159,5 +161,5 @@ export default async function HomePage() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getHomeContent()
-  return { title: content.seoTitle ?? 'Home', description: content.seoDescription }
+  return pageMetadata('/', content.seoTitle ?? 'Home', content.seoDescription, content.heroSlides[0]?.image)
 }

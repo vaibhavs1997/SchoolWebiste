@@ -42,6 +42,7 @@ export function HomeHero({ content }: Readonly<{ content: Pick<HomeContent, 'her
   if (!intro) {
     return (
       <section className="bg-white">
+        <h1 className="sr-only">{heroSlides[0].heading}</h1>
         <Image src={slide.image} alt={slide.alt ?? ''} width={1600} height={900} sizes="100vw"
           loading="eager" quality={90} className="h-auto max-h-[80svh] w-full object-contain" />
         {controls}
@@ -51,7 +52,7 @@ export function HomeHero({ content }: Readonly<{ content: Pick<HomeContent, 'her
 
   return (
     <section className="relative isolate flex flex-col overflow-hidden bg-ink-deep text-white sm:min-h-[36rem] lg:min-h-[40rem]">
-      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${slide.image}')` }} aria-hidden="true" />
+      <Image src={slide.image} alt="" fill preload sizes="100vw" className="object-cover" />
       <div className="absolute inset-0 bg-ink-deep/45 sm:bg-transparent bg-[linear-gradient(90deg,rgba(8,39,35,.98)_0%,rgba(8,39,35,.9)_32%,rgba(8,39,35,.54)_62%,rgba(8,39,35,.26)_100%)]" />
       <div className="site-shell relative flex-1 py-8 sm:py-12">
         <p className="eyebrow text-white/75">{content.heroEyebrow}</p>

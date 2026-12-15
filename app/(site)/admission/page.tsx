@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AdmissionForm } from '@/components/admission-form'
@@ -5,7 +6,7 @@ import { getAdmissionContent } from '@/sanity/lib/queries'
 
 export default async function AdmissionPage() {
   const content = await getAdmissionContent()
-  return <main>
+  return <main id="main-content" tabIndex={-1}>
     <section className="relative overflow-hidden bg-ink-deep py-20 text-white sm:py-28"><div className="absolute -right-24 -bottom-64 h-[42rem] w-[42rem] rounded-full border border-orange-300/20" /><div className="site-shell relative"><div className="mb-7 inline-grid place-items-center border border-lime/50 bg-lime/10 px-6 py-3 text-xs font-extrabold uppercase tracking-[0.16em] text-lime">{content.banner}</div><p className="eyebrow text-white/65">{content.eyebrow}</p><h1 className="mt-6 max-w-5xl font-display text-5xl font-bold tracking-[-0.07em] sm:text-7xl lg:text-8xl">{content.heroTitle}<br /><em className="font-serif font-normal text-lime">{content.heroAccent}</em></h1><p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75 sm:text-xl">{content.heroSummary}</p></div></section>
     <section className="bg-paper py-16 sm:py-24"><div className="site-shell grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24"><div><p className="section-label">{content.introLabel}</p><h2 className="section-heading">{content.introTitle} <em>{content.introAccent}</em></h2></div><div className="space-y-5 text-lg leading-relaxed text-ink-soft">{content.introParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<Link href={content.introCtaHref} className="inline-flex rounded-full bg-ink px-6 py-4 text-sm font-bold text-white transition hover:-translate-y-0.5">{content.introCtaLabel}</Link></div></div></section>
     <section className="bg-cream py-16 sm:py-24"><div className="site-shell"><p className="section-label">{content.stepsLabel}</p><h2 className="section-heading mb-10">{content.stepsTitle} <em>{content.stepsAccent}</em></h2><div className="grid gap-5 md:grid-cols-3">{content.steps.map((step) => <article key={step.title} className="min-h-60 border border-ink/15 bg-white/45 p-7"><p className="mb-12 text-xs font-extrabold tracking-[0.14em] text-ink-soft">{step.number}</p><h3 className="font-display text-2xl font-bold tracking-[-0.04em]">{step.title}</h3><p className="mt-3 leading-relaxed text-ink-soft">{step.body}</p></article>)}</div></div></section>
@@ -16,5 +17,5 @@ export default async function AdmissionPage() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getAdmissionContent()
-  return { title: content.seoTitle ?? 'Admissions', description: content.seoDescription }
+  return pageMetadata('/admission', content.seoTitle ?? 'Admissions', content.seoDescription)
 }

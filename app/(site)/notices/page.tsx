@@ -1,18 +1,17 @@
+import { pageMetadata } from '@/lib/seo'
 import { PortableText } from 'next-sanity'
 import { downloadUrl, noticeDate } from '@/lib/notices'
 import { getNotices } from '@/sanity/lib/queries'
 
-export const metadata = {
-  title: 'Notices, circulars and events',
-  description: 'Read school updates, check upcoming events and download circulars from G.D. International School.',
-}
+export const metadata = pageMetadata('/notices', 'Notices, circulars and events',
+  'Read school updates, check upcoming events and download circulars from G.D. International School.')
 
 export const revalidate = 60
 
 export default async function NoticesPage() {
   const items = await getNotices()
 
-  return <main>
+  return <main id="main-content" tabIndex={-1}>
     <section className="bg-ink py-20 text-white sm:py-28">
       <div className="site-shell">
         <p className="eyebrow text-white/75">School updates</p>

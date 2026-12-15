@@ -1,5 +1,6 @@
 export const pageSlugs = ['about-us', 'faculty', 'student', 'entrance-exam', 'facilities']
-const destinations = new Set(['/', '/documents', '/gallery', '/admission', '/admission#admission-form', '/contact', '/notices', ...pageSlugs.map(slug => '/' + slug)])
+export const publicPaths = ['/', '/documents', '/gallery', '/admission', '/contact', '/notices', ...pageSlugs.map(slug => '/' + slug)]
+const destinations = new Set([...publicPaths, '/admission#admission-form'])
 
 export function validLink(value: unknown): value is string {
   if (typeof value !== 'string' || /[\s\\]/.test(value)) return false

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PhotoGallery } from '@/components/photo-gallery'
@@ -5,13 +6,13 @@ import { getGallery } from '@/sanity/lib/queries'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seoTitle, seoDescription, photos } = await getGallery()
-  return { title: seoTitle, description: seoDescription, openGraph: photos.length ? { images: [photos[0].image] } : undefined }
+  return pageMetadata('/gallery', seoTitle, seoDescription, photos[0]?.image)
 }
 
 export default async function GalleryPage() {
   const content = await getGallery()
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="relative overflow-hidden bg-ink py-20 text-white sm:py-28">
         <div className="absolute -right-24 -bottom-60 size-[42rem] rounded-full border border-lime/20" />
         <div className="site-shell relative">

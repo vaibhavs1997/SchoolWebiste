@@ -50,7 +50,7 @@ The webhook verifies Sanity's signature and revalidates the site layout and its 
 
 In Studio, open **Home page**. Existing pages work with the default layout until you save a custom order.
 
-- **Layout and parent links** controls the order after the hero. The default sequence is parent shortcuts, updates and gallery, school introduction, explore cards, leadership messages and the admissions invitation. Add the sections you want to show, then drag them into order. Removing a section keeps its content. Unsetting the whole list restores the default layout.
+- **Layout and parent links** controls the order after the hero. The default sequence is parent shortcuts, leadership messages, updates and gallery, school introduction, explore cards and the admissions invitation. Add the sections you want to show, then drag them into order. Removing a section keeps its content. Unsetting the whole list restores the default layout.
 - **Parent quick links** accepts up to four shortcuts. Choose **Open a page** and enter a supported route or HTTPS URL, or choose **Call school** or **Open directions** to use Site settings. Saving a custom list replaces the default shortcuts.
 - **Hero and quick facts** controls the headline, supporting text, images, both buttons and up to three facts. Only the first slide shows the text, buttons, facts and tinted background. Later slides show the full photo with navigation below it.
 - **Updates and gallery** controls the panel labels, empty states and gallery captions. The single community image is used when a gallery has not been supplied.
@@ -74,3 +74,9 @@ In Studio, open **Import school photos**. Review the linked images and choose **
 Open **Studio → Structure → Documents**. The first draft includes 20 editable titles in five categories. Open an entry, attach an approved PDF and publish. The 2026–27 annual calendar is bundled. Upload a replacement in its existing entry, or delete that entry to hide it. Other entries without files stay hidden. Drag entries to change the display order. Remove a file and republish to hide its link.
 
 Sanity asset URLs can be public as soon as a file is uploaded. Redact private details before uploading. Removing a link does not revoke the asset URL. Keep other PDFs outside Git and the public folder.
+
+### Search and accessibility
+
+The canonical origin defaults to `https://school-webiste-iota.vercel.app`. When the school moves to its own domain, set `SITE_URL` to the full HTTPS origin and rebuild. Check `/robots.txt` and `/sitemap.xml` before submitting the sitemap to search engines. Add new public pages to `publicPaths` in `lib/site-links.ts`. Studio requests no indexing and stays outside the sitemap.
+
+School structured data uses the published Site settings. Keep the name, address, telephone, email and logo current. Test the first Tab key and Enter on each page to verify the skip link reaches the main content.

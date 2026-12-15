@@ -1,15 +1,14 @@
+import { pageMetadata } from '@/lib/seo'
 import { getDocuments } from '@/sanity/lib/queries'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = {
-  title: 'School documents',
-  description: 'View or download school fees, the academic calendar, CBSE results, certificates and committee lists.',
-}
+export const metadata: Metadata = pageMetadata('/documents', 'School documents',
+  'View or download school fees, the academic calendar, CBSE results, certificates and committee lists.')
 
 export default async function DocumentsPage() {
   const groups = await getDocuments()
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <div className="bg-ink py-14 text-white sm:py-20">
         <div className="site-shell">
           <p className="eyebrow text-white/75">G.D. International School</p>

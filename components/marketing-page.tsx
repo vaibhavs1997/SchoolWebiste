@@ -5,7 +5,7 @@ import type { FacultyMember } from '@/sanity/lib/queries'
 
 export function MarketingPage({ content, faculty }: { content: MarketingPageContent; faculty?: FacultyMember[] }) {
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="relative overflow-hidden bg-ink py-20 text-white sm:py-28">{content.heroImage?.url && <><Image src={content.heroImage.url} alt={content.heroImage.alt ?? ''} fill preload quality={90} sizes="100vw" className="object-cover" /><div className="absolute inset-0 bg-linear-to-r from-ink/95 via-ink/80 to-ink/45" /></>}<div className="absolute -right-24 -bottom-60 h-[42rem] w-[42rem] rounded-full border border-lime/20" /><div className="site-shell relative"><p className="eyebrow text-white/65">{content.eyebrow}</p><h1 className="mt-6 max-w-5xl font-display text-5xl font-bold tracking-[-0.07em] sm:text-7xl lg:text-8xl">{content.heroTitle}<br /><em className="font-serif font-normal text-lime">{content.heroAccent}</em></h1><p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75 sm:text-xl">{content.heroSummary}</p></div></section>
       <section className="bg-paper py-16 sm:py-24"><div className="site-shell grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24"><div><p className="section-label">{content.introLabel}</p><h2 className="section-heading">{content.introTitle} <em>{content.introAccent}</em></h2></div><div className="space-y-5 text-lg leading-relaxed text-ink-soft">{content.introBody.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {content.resources?.length ? <div className="flex flex-wrap gap-x-6 gap-y-3 pt-2">

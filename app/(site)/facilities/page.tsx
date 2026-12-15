@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { MarketingPage } from '@/components/marketing-page'
 import { marketingPages } from '@/lib/site-content'
@@ -11,8 +12,5 @@ export default async function FacilitiesPage() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await loadFacilities()
-  return {
-    title: content.seoTitle, description: content.seoDescription,
-    openGraph: content.seoImageUrl ? { images: [content.seoImageUrl] } : undefined,
-  }
+  return pageMetadata('/facilities', content.seoTitle ?? 'Campus facilities', content.seoDescription, content.seoImageUrl)
 }

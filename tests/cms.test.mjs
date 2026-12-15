@@ -29,6 +29,8 @@ registerHooks({
   },
 })
 
+// Standalone server rendering runs outside the Next build and its image config.
+process.env.NODE_ENV = 'test'
 process.env.NEXT_PUBLIC_SANITY_PROJECT_ID = 'test'
 const { sanityClient } = await import('../sanity/lib/client.ts')
 const cms = await import('../sanity/lib/queries.ts')
@@ -147,7 +149,9 @@ test('homepage defaults prioritise parent actions and updates with both messages
   const { default: renderHome } = await import('../app/(site)/page.tsx')
   const html = renderToStaticMarkup(await renderHome())
   assert.deepEqual([...html.matchAll(/data-section="(\w+)"/g)].map(m => m[1]),
-    ['shortcuts', 'updates', 'viewpoint', 'explore', 'messages', 'admissions'])
+    ['shortcuts', 'messages', 'updates', 'viewpoint', 'explore', 'admissions'])
+  assert.match(html, /Hatsari Road in Aliganj/)
+  assert.match(html, /planning a rangoli design/)
   assert.equal(html.match(/<details/g).length, 2)
   assert.match(html, /href="\/notices"/)
   assert.match(html, /Explore admissions/)
@@ -337,4 +341,33 @@ test('Document appears once and the reviewed calendar supports CMS replacement a
   assert.ok(html.includes(`href="${url}?dl=Annual+calendar+2026_27.pdf"`))
   assert.ok(!html.includes(calendar))
   assert.doesNotMatch(html, /Fee chart|Teaching staff/)
+})
+
+test('public routes have unique canonical URLs and social previews', async () => {
+  fixture([])
+  const { default: sitemap } = await import('../app/sitemap.ts')
+  const { default: robots } = await import('../app/robots.ts')
+  const { siteUrl } = await import('../lib/seo.ts')
+  const urls = sitemap().map(entry => entry.url)
+  assert.equal(new Set(urls).size, 11)
+  assert.equal(robots().sitemap, siteUrl + '/sitemap.xml')
+  for (const url of urls) {
+    const path = new URL(url).pathname
+    assert.ok(validLink(path))
+    const page = await import('../app/(site)' + (path === '/' ? '' : path) + '/page.tsx')
+    const meta = page.metadata ?? await page.generateMetadata()
+    assert.equal(meta.alternates.canonical, url)
+    assert.equal(meta.openGraph.url, url)
+    assert.ok(meta.description && meta.title && meta.twitter.images[0].startsWith('https://'))
+  }
+})
+
+test('structured school data safely preserves CMS text', async () => {
+  const { schoolJson } = await import('../lib/seo.ts')
+  const { defaultSiteSettings } = await import('../lib/site-settings.ts')
+  const schoolName = 'School </script><script>'
+  const json = schoolJson({ ...defaultSiteSettings, schoolName })
+  assert.ok(!json.includes('<'))
+  assert.equal(JSON.parse(json).name, schoolName)
+  assert.equal(JSON.parse(json)['@type'], 'School')
 })

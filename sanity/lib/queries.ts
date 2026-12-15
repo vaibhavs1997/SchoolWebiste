@@ -49,7 +49,7 @@ const homePageQuery = `*[_id == "homePage"][0]{
   principal{summary, label, title, accent, mission, quoteLead, quote, "image": image.asset->url, "imageAlt": image.alt, leftParagraphs, rightParagraphs, signoff, name, qualifications},
   notice{label, noticesTab, eventsTab, emptyNotices, emptyEvents, unavailable, downloadLabel, dateLabel, publishedLabel, viewMoreLabel},
   community{"image": image.asset->url, "imageAlt": image.alt, title, subtitle, gallery[]{"image": image.asset->url, "alt": image.alt, caption}},
-  viewpoint{label, title, accent, lead, body},
+  viewpoint{label, title, accent, lead, body, activities},
   highlights[]{title, body, href}
 }`
 
