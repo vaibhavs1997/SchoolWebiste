@@ -52,7 +52,7 @@ In Studio, open **Home page**. Existing pages work with the default layout until
 
 - **Layout and parent links** controls the order after the hero. The default sequence is parent shortcuts, leadership messages, updates and gallery, school introduction, explore cards and the admissions invitation. Add the sections you want to show, then drag them into order. Removing a section keeps its content. Unsetting the whole list restores the default layout.
 - **Parent quick links** accepts up to four shortcuts. Choose **Open a page** and enter a supported route or HTTPS URL, or choose **Call school** or **Open directions** to use Site settings. Saving a custom list replaces the default shortcuts.
-- **Hero and quick facts** controls the headline, supporting text, images, both buttons and up to three facts. Only the first slide shows the text, buttons, facts and tinted background. Later slides show the full photo with navigation below it.
+- **Hero and quick facts** controls the headline, supporting text, images, both buttons and up to three facts. Only the first slide shows the text, buttons, facts and tinted background. Later slides show the full photo with blurred edges where needed. Navigation stays in place.
 - **Updates and gallery** controls the panel labels, empty states and gallery captions. The single community image is used when a gallery has not been supplied.
 - **School and admissions** controls the introduction, explore cards and closing invitation. The invitation currently links to Contact so parents can reach the office directly.
 - **Leadership** controls portraits, short introductions, the expand and collapse labels, and both full messages. Keep summaries under 280 characters. Check mobile wrapping before publishing.
