@@ -1,21 +1,78 @@
 'use client'
 
-import { useState } from 'react'
+import Link from 'next/link'
+import { useState, type FormEvent } from 'react'
+import { enquiryTypes, parseEnquiry, schoolStages } from '@/lib/admission-enquiry'
 
-export function AdmissionForm() {
+export function AdmissionForm({ enabled }: { enabled: boolean }) {
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
+
+  const contact = <Link href="/contact" className="font-bold text-lime underline underline-offset-4">Contact the school office</Link>
+  if (!enabled) return <p className="text-center">Online enquiries are currently unavailable. {contact}</p>
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending) return
+    const data = Object.fromEntries(new FormData(event.currentTarget))
+    if (!parseEnquiry(data)) {
+      setError('Check your name, email address and phone number. Use 10 to 15 digits for your phone number.')
+      return
+    }
+    setPending(true)
+    setError('')
+    try {
+      const response = await fetch('/api/admissions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data), signal: AbortSignal.timeout(20000),
+      })
+      if (response.status === 201 && (await response.json()).saved === true) setSubmitted(true)
+      else setError('We couldn’t save your enquiry. Please try again or contact us.')
+    } catch {
+      setError('We couldn’t confirm delivery. Contact us to check whether your enquiry arrived.')
+    } finally {
+      setPending(false)
+    }
+  }
 
   if (submitted) {
     return <div className="mx-auto max-w-2xl border border-white/15 bg-paper p-10 text-center sm:p-14" role="status" aria-live="polite"><p className="section-label justify-center">Thank you</p><h3 className="mt-5 font-display text-4xl font-bold tracking-[-0.06em] text-ink">Your admission enquiry has been received.</h3><p className="mt-5 text-lg leading-relaxed text-ink-soft">Thank you for your interest in G.D. International School. Our admission team will review your details and contact you shortly to guide you through the next steps.</p></div>
   }
 
-  return <form className="grid gap-5 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); setSubmitted(true) }}>
-    <label className="md:col-span-2"><span className="sr-only">Name</span><input required name="name" placeholder="Name" autoComplete="name" className="form-control" /></label>
-    <label><span className="sr-only">Admission enquiry</span><select required name="enquiry" className="form-control"><option value="">Admission Enquiry</option><option>New admission</option><option>Campus visit</option><option>General enquiry</option></select></label>
-    <label><span className="sr-only">Class studying</span><select required name="class" className="form-control"><option value="">Class-Studying</option><option>Pre-primary</option><option>Primary</option><option>Middle school</option><option>Secondary school</option></select></label>
-    <label><span className="sr-only">Email address</span><input required type="email" name="email" placeholder="Email Address" autoComplete="email" className="form-control" /></label>
-    <label><span className="sr-only">Contact number</span><input required type="tel" name="phone" placeholder="Contact Number" autoComplete="tel" className="form-control" /></label>
-    <label className="md:col-span-2"><span className="sr-only">Message</span><textarea name="message" placeholder="Message" rows={6} className="form-control min-h-44 resize-y" /></label>
-    <div className="flex justify-center md:col-span-2"><button type="submit" className="rounded-full bg-lime px-7 py-4 text-sm font-bold text-ink transition hover:-translate-y-0.5">Submit enquiry →</button></div>
+  return <form method="post" action="/api/admissions" className="grid gap-5 md:grid-cols-2" onSubmit={submit} aria-busy={pending}>
+    <fieldset disabled={pending} className="grid min-w-0 gap-5 md:col-span-2 md:grid-cols-2 [&_.form-control]:mt-2">
+      <label hidden>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+      <label className="md:col-span-2">Parent or guardian name
+        <input required name="name" maxLength={100} autoComplete="name" className="form-control" />
+      </label>
+      <label>Enquiry type
+        <select required name="enquiry" className="form-control">
+          <option value="">Choose an enquiry</option>
+          {enquiryTypes.map(item => <option key={item}>{item}</option>)}
+        </select>
+      </label>
+      <label>School stage
+        <select required name="class" className="form-control">
+          <option value="">Choose a stage</option>
+          {schoolStages.map(item => <option key={item}>{item}</option>)}
+        </select>
+      </label>
+      <label>Email address<input required type="email" name="email" maxLength={254} autoComplete="email" className="form-control" /></label>
+      <label>Contact number<input required type="tel" name="phone" maxLength={25} autoComplete="tel" className="form-control" /></label>
+      <label className="md:col-span-2">Message (optional)
+        <textarea name="message" placeholder="Please leave out student IDs and medical details." maxLength={1500} rows={4} className="form-control resize-y" />
+      </label>
+      <label className="flex items-start gap-3 md:col-span-2">
+        <input type="checkbox" name="consent" value="yes" required className="mt-1 size-5 shrink-0" />
+        I agree that GDIS may store these details and contact me about this enquiry.
+      </label>
+      <div className="text-center md:col-span-2">
+        <button type="submit" className="rounded-full bg-lime px-7 py-4 text-sm font-bold text-ink disabled:opacity-60">
+          {pending ? 'Sending…' : 'Submit enquiry →'}
+        </button>
+      </div>
+    </fieldset>
+    {error && <p role="alert" className="text-center md:col-span-2">{error} {contact}</p>}
   </form>
 }

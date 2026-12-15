@@ -80,3 +80,13 @@ Sanity asset URLs can be public as soon as a file is uploaded. Redact private de
 The canonical origin defaults to `https://school-webiste-iota.vercel.app`. When the school moves to its own domain, set `SITE_URL` to the full HTTPS origin and rebuild. Check `/robots.txt` and `/sitemap.xml` before submitting the sitemap to search engines. Add new public pages to `publicPaths` in `lib/site-links.ts`. Studio requests no indexing and stays outside the sitemap.
 
 School structured data uses the published Site settings. Keep the name, address, telephone, email and logo current. Test the first Tab key and Enter on each page to verify the skip link reaches the main content.
+
+### Admission enquiries
+
+The form posts to `/api/admissions`. It saves parent contact details, enquiry type, school stage, message and consent in Neon PostgreSQL. The database supplies the record ID, timestamp and initial status. The public website has no read endpoint. Email and WhatsApp notifications are not enabled.
+
+1. Create a Neon Free database for the school and connect it to the production project. Keep previews and local testing on separate databases with synthetic records.
+2. Run [the schema](db/admissions.sql) in the Neon SQL editor on the selected database before enabling submissions. The script can be run again without deleting records.
+3. Set the server-only `DATABASE_URL` to the pooled Neon connection string in Vercel and redeploy. Use a role with only schema usage and insert permission for the application where possible. Keep credentials out of Git, browser variables and Sanity. Without the variable the page shows an office contact link.
+4. In the Neon console, authorised staff can open **Tables → public → admission_enquiries**, sort by `received_at` and change `status` from `new` to `contacted` or `closed`. Review access regularly and remove old records according to school policy.
+5. Configure rate limits for POST requests to `/api/admissions` before opening the form to the public. The app validates the request origin, size, form fields and consent and checks a hidden spam field. Test with synthetic details and delete the test record afterwards.

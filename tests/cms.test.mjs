@@ -371,3 +371,46 @@ test('structured school data safely preserves CMS text', async () => {
   assert.equal(JSON.parse(json).name, schoolName)
   assert.equal(JSON.parse(json)['@type'], 'School')
 })
+
+test('admissions validates requests, writes privately and confirms only completed saves', async t => {
+  const { handleEnquiry } = await import('../lib/save-enquiry.ts')
+  const original = process.env.DATABASE_URL
+  t.after(() => {
+    if (original === undefined) delete process.env.DATABASE_URL
+    else process.env.DATABASE_URL = original
+  })
+  delete process.env.DATABASE_URL
+  const data = { name: 'Test Parent', email: 'test@example.org', phone: '+91 00000 00000',
+    class: 'Primary', enquiry: 'Campus visit', consent: 'yes', message: '  Test  ', extra: 'ignore' }
+  const request = (payload, origin = 'https://school.test') => new Request('https://school.test/api/admissions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', origin }, body: JSON.stringify(payload),
+  })
+  const write = t.mock.fn(async () => ({}))
+  assert.equal((await handleEnquiry(request(data), write)).status, 503)
+  process.env.DATABASE_URL = 'postgresql://example.invalid/test'
+  for (const invalid of [{ consent: '' }, { phone: '123' }, { name: ' ' }, { website: 'spam' },
+    { class: 'unknown' }, { email: 'invalid' }, { enquiry: 'other' }, { message: 'x'.repeat(1501) }]) {
+    assert.equal((await handleEnquiry(request({ ...data, ...invalid }), write)).status, 400)
+  }
+  assert.equal((await handleEnquiry(request(data, 'https://other.test'), write)).status, 403)
+  assert.equal((await handleEnquiry(request('x'.repeat(17000)), write)).status, 413)
+  assert.equal(write.mock.callCount(), 0)
+  const failed = await handleEnquiry(request(data), async () => { throw Error('private error') })
+  assert.equal(failed.status, 503)
+  assert.deepEqual(await failed.json(), { saved: false })
+  const saved = await handleEnquiry(request(data), write)
+  assert.equal(saved.status, 201)
+  assert.deepEqual(await saved.json(), { saved: true })
+  const [url, row] = write.mock.calls[0].arguments
+  assert.equal(url, process.env.DATABASE_URL)
+  assert.deepEqual(row, { name: data.name, phone: '+910000000000', email: data.email,
+    enquiry: data.enquiry, stage: data.class, message: 'Test', consent: true })
+})
+
+test('unconfigured admissions offers office contact without collecting details', async () => {
+  const { AdmissionForm } = await import('../components/admission-form.tsx')
+  const { createElement } = await import('react')
+  const html = renderToStaticMarkup(createElement(AdmissionForm, { enabled: false }))
+  assert.match(html, /href="\/contact"/)
+  assert.doesNotMatch(html, /<form|<input|received/)
+})
