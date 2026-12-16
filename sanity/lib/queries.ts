@@ -263,11 +263,16 @@ export const getGallery = cache(async function getGallery(): Promise<GalleryCont
   return { ...galleryDefaults, ...data, photos: data?.fromHome ? [...photos.map(describeSlide), ...Object.values(schoolPhotos)] : photos }
 })
 
-export type Testimonial = { quote: string; author: string; role?: string }
+export type Testimonial = {
+  quote: string
+  author: string
+  role?: string
+  portrait?: { url?: string; alt?: string; hotspot?: { x: number; y: number } }
+}
 
 export async function getTestimonials() {
   const data = await read<{ quotes?: Testimonial[] }>(
-    '*[_id == "testimonials"][0]{quotes[]{quote, author, role}}', 'testimonials',
+    '*[_id == "testimonials"][0]{quotes[]{quote, author, role, portrait{"url": asset->url, alt, hotspot{x,y}}}}', 'testimonials',
   )
   return data?.quotes ?? []
 }

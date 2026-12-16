@@ -420,6 +420,15 @@ test('shared testimonials appear before the footer in CMS order and skip incompl
   const single = await render([first])
   assert.match(single, /Page content.*testimonials-title.*First response.*Parent.*<footer/s)
   assert.doesNotMatch(single, /Next testimonial/)
+  assert.match(single, /viewBox="0 0 300 300"/)
+  const photo = { _id: 'portrait', url: 'https://cdn.sanity.io/images/test/production/author-400x500.jpg' }
+  fixture([{ _id: 'testimonials', quotes: [{ ...first, quote: '"First response"',
+    portrait: { asset: { _ref: photo._id }, alt: 'Portrait of A', hotspot: { x: 0.3, y: 0.4 } },
+  }] }, photo])
+  const portrait = renderToStaticMarkup(await Layout({ children: 'Page content' }))
+  assert.match(portrait, /alt="Portrait of A"/)
+  assert.match(portrait, /object-position:30% 40%/)
+  assert.doesNotMatch(portrait, /&quot;First response|viewBox="0 0 300 300"/)
   const second = { author: 'B', quote: 'Second response' }
   const multiple = await render([{ author: 'Missing quote' }, second, first])
   assert.deepEqual(await cms.getTestimonials(), [second, first])

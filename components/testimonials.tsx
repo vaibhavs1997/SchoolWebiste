@@ -1,50 +1,94 @@
 'use client'
 
+import Image from 'next/image'
 import { useState } from 'react'
 import type { Testimonial } from '@/sanity/lib/queries'
 
+function CampusIllustration() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 300 300" className="h-full w-full" fill="none">
+      <circle cx="150" cy="147" r="118" fill="#366257" />
+      <circle cx="183" cy="118" r="68" fill="#dcf07a" />
+      <g stroke="#fbfaf7" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M68 94q8-3 14 5 4-9 13-8m-2-21q7-2 11 4 4-7 10-6" />
+        <path fill="#1f4039" d="M45 225v-78h210v78zM99 225V119h102v106" />
+        <path fill="#1f4039" d="m87 124 63-37 63 37zM93 132h114M150 87V53" />
+        <path fill="#dcf07a" stroke="none" d="M151 53q10-7 26 0v15q-12-6-26 0z" />
+        <circle cx="150" cy="111" r="7" />
+        <path d="M150 107v4l3 1M133 225v-28a17 17 0 0 1 34 0v28M150 181v44M113 141v84m74-84v84" />
+        {[58, 78, 125, 145, 165, 212, 232].map(x => (
+          <path key={x} d={`M${x} 158h10v14h-10z`} fill="#91b5a5" />
+        ))}
+        {[35, 265].map(x => (
+          <g key={x} transform={`translate(${x} 0)`}>
+            <ellipse cy="182" rx="19" ry="34" fill="#517f70" />
+            <path d="M0 182v46m0-34 9-10m-9 19-10-9" />
+          </g>
+        ))}
+        <path d="M12 228h276M109 236h82m-93 8h104m-115 8h126" />
+      </g>
+    </svg>
+  )
+}
+
 export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
   const [index, setIndex] = useState(0)
+  const [failedPhoto, setFailedPhoto] = useState('')
   const count = quotes.length
   if (!count) return null
   const current = index % count
-  const { quote, author, role } = quotes[current]
+  const { quote, author, role, portrait } = quotes[current]
+  const focus = portrait?.hotspot
+  const photo = portrait?.url
+  const showPhoto = photo && photo !== failedPhoto && photo.startsWith('https://cdn.sanity.io/images/')
 
   return (
-    <section aria-labelledby="testimonials-title" className="border-t border-brand/10 bg-cream py-12 sm:py-20">
-      <div className="site-shell grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-16">
-        <div>
-          <h2 id="testimonials-title" className="section-label">Testimonials</h2>
-          <span aria-hidden="true" className="mt-8 hidden font-serif text-[10rem] leading-none text-brand lg:block">“</span>
-        </div>
-        <div className="min-w-0">
-          <figure aria-live="polite" aria-atomic="true" className="[overflow-wrap:anywhere]">
-            <blockquote className="whitespace-pre-line font-serif text-2xl leading-snug text-brand sm:text-4xl">
-              <span className="lg:hidden">“</span>{quote}”
-            </blockquote>
-            <figcaption className="mt-6 flex items-center gap-3">
-              <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-xl font-bold text-brand">
-                {Array.from(author.trim())[0]?.toUpperCase()}
-              </span>
-              <div>
-                <p className="font-bold text-brand">{author}</p>
-                {role && <p className="text-sm text-ink-soft">{role}</p>}
+    <section aria-labelledby="testimonials-title" className="bg-cream py-10 sm:py-16">
+      <div className="site-shell">
+        <figure className="grid overflow-hidden rounded-[2rem] border border-brand/10 bg-white shadow-[0_16px_50px_-28px_rgba(31,64,57,.35)] md:grid-cols-[35%_1fr]">
+          <div className="relative isolate grid place-items-center overflow-hidden bg-brand px-6 py-5 md:py-10">
+            <div aria-hidden="true" className="absolute -z-10 aspect-square w-[116%] rounded-full border border-white/15 shadow-[0_0_0_28px_#ffffff08,0_0_0_56px_#ffffff08,0_0_0_84px_#ffffff08]" />
+            {showPhoto ? (
+              <div className="relative aspect-[4/5] w-36 overflow-hidden rounded-t-full rounded-b-[6rem] border-4 border-white/80 shadow-[8px_8px_0_#dcf07a] md:w-full md:max-w-64">
+                <Image src={photo} alt={portrait?.alt || ''} fill sizes="(min-width: 768px) 256px, 144px"
+                  className="object-cover" style={{ objectPosition: focus ? `${focus.x * 100}% ${focus.y * 100}%` : '50% 35%' }}
+                  onError={() => setFailedPhoto(photo)} />
               </div>
-            </figcaption>
-          </figure>
-          {count > 1 && (
-            <div className="mt-6 flex items-center gap-3 border-t border-brand/15 pt-5">
-              <span className="mr-auto text-sm font-semibold tabular-nums text-ink-soft">{current + 1} of {count}</span>
-              {[-1, 1].map(step => (
-                <button key={step} type="button" aria-label={step < 0 ? 'Previous testimonial' : 'Next testimonial'}
-                  onClick={() => setIndex(i => (i + step + count) % count)}
-                  className="grid size-12 place-items-center rounded-full border border-brand/40 text-xl text-brand transition-colors hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">
-                  {step < 0 ? '←' : '→'}
-                </button>
-              ))}
+            ) : <div className="w-40 md:w-full md:max-w-72"><CampusIllustration /></div>}
+          </div>
+          <figcaption className="min-w-0 self-center p-6 sm:p-9 lg:p-12">
+            <h2 id="testimonials-title" className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.18em] text-brand">
+              <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-lime pt-2 font-serif text-4xl leading-none">“</span>
+              Testimonials
+            </h2>
+            <div aria-live="polite" aria-atomic="true" className="[overflow-wrap:anywhere]">
+              <blockquote className="my-6 whitespace-pre-line font-serif text-xl leading-relaxed text-brand lg:text-2xl lg:leading-relaxed">
+                {quote.trim().replace(/^(?:“([\s\S]+)”|"([\s\S]+)")$/, '$1$2')}
+              </blockquote>
+              <div className="flex items-center gap-4 border-t border-brand/15 pt-5">
+                <div className="min-w-0 flex-1 border-l-4 border-lime pl-3">
+                  <p className="text-lg font-bold text-ink">{author}</p>
+                  {role && <p className="text-sm text-ink-soft">{role}</p>}
+                </div>
+                {count > 1 && <span className="text-sm font-semibold tabular-nums text-ink-soft">{current + 1} of {count}</span>}
+              </div>
             </div>
-          )}
-        </div>
+            {count > 1 && (
+              <div className="mt-5 flex items-center gap-3">
+                <div aria-hidden="true" className="mr-auto h-1 w-1/3 overflow-hidden rounded-full bg-cream">
+                  <div className="h-full bg-brand motion-safe:transition-all" style={{ width: `${100 * (current + 1) / count}%` }} />
+                </div>
+                {[-1, 1].map(step => (
+                  <button key={step} type="button" aria-label={step < 0 ? 'Previous testimonial' : 'Next testimonial'}
+                    onClick={() => setIndex(i => (i + step + count) % count)}
+                    className="grid size-11 cursor-pointer place-items-center rounded-full border border-brand/30 text-xl text-brand transition-colors hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">
+                    {step < 0 ? '←' : '→'}
+                  </button>
+                ))}
+              </div>
+            )}
+          </figcaption>
+        </figure>
       </div>
     </section>
   )

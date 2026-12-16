@@ -11,6 +11,11 @@ export const testimonials = defineType({
       of: [{
         type: 'object', title: 'Testimonial',
         fields: [
+          defineField({ name: 'portrait', title: 'Portrait (optional)', type: 'image',
+            description: 'Upload a photo approved for public use. Position the hotspot on the face. Without a photo, a school illustration appears.',
+            options: { hotspot: true },
+            fields: [defineField({ name: 'alt', title: 'Image description (optional)', type: 'string' })],
+          }),
           defineField({ name: 'quote', title: 'Quote', type: 'text', rows: 5,
             validation: rule => rule.required().max(600) }),
           defineField({ name: 'author', title: 'Display name', type: 'string',
@@ -18,7 +23,7 @@ export const testimonials = defineType({
             validation: rule => rule.required().max(100) }),
           defineField({ name: 'role', title: 'Role or class (optional)', type: 'string' }),
         ],
-        preview: { select: { title: 'author', subtitle: 'quote' } },
+        preview: { select: { title: 'author', subtitle: 'quote', media: 'portrait' } },
       }],
     }),
   ],
