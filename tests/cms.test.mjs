@@ -54,6 +54,26 @@ test('Studio schemas compile and shared details have one owner', () => {
   assert.ok(!schema.get('footerSettings').fields.some(field => field.name === 'schoolName'))
 })
 
+test('page menu resolves existing publications, drafts and new routes', async () => {
+  const { pageId } = await import('../sanity/lib/page-id.ts')
+  const doc = (_id, current) => ({ _id, _type: 'page', slug: { current } })
+  fixture([doc('drafts.old', 'about-us'), doc('live', 'about-us'), doc('drafts.original', 'student'),
+    doc('versions.future.facilities', 'facilities')])
+  assert.equal(await pageId(sanityClient, 'about-us'), 'live')
+  assert.equal(await pageId(sanityClient, 'student'), 'original')
+  assert.equal(await pageId(sanityClient, 'facilities'), 'page-facilities')
+})
+
+test('page editors group every field into expandable sections', () => {
+  for (const name of ['homePage', 'page', 'contactPage', 'admissionPage', 'galleryPage', 'siteSettings']) {
+    const type = schemaTypes.find(item => item.name === name)
+    for (const field of type.fields) {
+      const section = field.fieldset ? type.fieldsets.find(set => set.name === field.fieldset) : field
+      assert.ok(section?.options?.collapsible, name + '.' + field.name)
+    }
+  }
+})
+
 test('legacy documents work until fixed IDs are published', async () => {
   for (const [type, load] of [['admissionPage', cms.getAdmissionContent], ['contactPage', cms.getContactContent]]) {
     const docs = [{ _id: 'legacy', _type: type, heroTitle: 'Legacy', _updatedAt: '2030-01-01' }]

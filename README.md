@@ -17,9 +17,9 @@ Open `http://localhost:3000`.
 2. Create a `production` dataset and copy `.env.example` to `.env.local`.
 3. Add the Sanity project ID, dataset, a read token (only needed for a private dataset), and a strong revalidation secret.
 4. Run `npm.cmd run dev` and open `http://localhost:3000/studio`.
-5. Open **Site settings** for the school name, logo, contact details, address, map, social profiles and menu. **Footer settings** controls footer headings, links, motto and copyright.
+5. Open **Site-wide settings → Header and school details** for the school name, logo, contact details, address, map, social profiles and menu. **Footer** controls footer headings, links, motto and copyright.
 6. Open **Home page**, **Admissions** and **Contact** directly in the sidebar. Each opens a single document. Where an older Admissions or Contact document exists, the latest legacy version remains visible until you publish the new fixed-ID document. Copy any desired legacy content before publishing.
-7. Add content in **Website pages**, **Notices, circulars & events**, and **Faculty members**. Without a project ID the Studio opens a browser-only demo. Its changes are never published.
+7. Select a page by name and expand the section you want to change. Shared records are in **Notices and events**, and **Faculty members**. Without a project ID the Studio opens a browser-only demo. Its changes are never published.
 
 ### Publishing changes
 
@@ -33,29 +33,29 @@ The webhook verifies Sanity's signature and revalidates the site layout and its 
 
 ### Editor guide
 
-- **Website pages** accepts one document per supported slug. Use `about-us`, `faculty`, `student`, `facilities` or `entrance-exam`. Links can use existing site paths or full HTTPS addresses.
-- **Home page** controls the parent experience. See the homepage guide below. Use **Notices, circulars & events** to publish updates.
-- **Notices, circulars & events** feeds `/notices`. Enter a headline, summary and publication time. Optionally add full text and an existing Sanity file upload. Only attach files intended for public download. Schedule visibility on the site with **Publish date** and **Hide after**. Published documents and files in a public dataset can still be read directly outside these times.
+- **Website pages** opens each page directly, including existing drafts. New pages receive their route automatically. Links can use existing site paths or full HTTPS addresses.
+- **Home page** controls the parent experience. See the homepage guide below. Use **Notices and events** to publish updates.
+- **Notices and events** feeds `/notices`. Enter a headline, summary and publication time. Optionally add full text and an existing Sanity file upload. Only attach files intended for public download. Schedule visibility on the site with **Publish date** and **Hide after**. Published documents and files in a public dataset can still be read directly outside these times.
 - On the homepage, circulars share the Notices tab. Each tab displays the newest featured update, falling back to the newest active one. Click its title to read the full item. Events expire at the end of their event date in India unless an explicit expiry overrides it. Other items remain until their expiry or unpublication. Time changes appear on cache refresh, normally after 60 seconds and a new request.
 - **Faculty members** are ordered by display order. Publish the name and role to show each profile.
 
 ### Facilities, documents and photos
 
-- **Facilities** uses **Website pages**. Create a document with the slug `facilities`. Edit the introduction, add up to 12 feature cards with optional images, and adjust the visit instructions and closing action. A published list replaces the default cards. Check the campus figures against the [school disclosure](https://gdinternationalschoolaliganj.in/index.php/mandatory-disclosure/document/25) when updating them.
+- **Facilities** opens directly from the page menu. Edit the introduction, add up to 12 feature cards with optional images, and adjust the visit instructions and closing action. A published list replaces the default cards. Check the campus figures against the [school disclosure](https://gdinternationalschoolaliganj.in/index.php/mandatory-disclosure/document/25) when updating them.
 - **Useful links and documents** on Website pages accepts one page path, HTTPS link or public PDF per entry. The list replaces the defaults. Use **Hide useful links and documents** to remove the whole list. Before changing domains, replace legacy school links with permanent destinations or upload approved PDFs. Review the [2026–27 syllabus](https://gdinternationalschoolaliganj.in/assets/pdf/Entrance-Syllabus-2026-27.pdf) and its session label each year.
 - **Gallery** is a single Studio document. Select photos approved for public use, add alt text, optional captions and a category, then drag to reorder. Use the same spelling for each category. The hotspot sets the thumbnail focus. The viewer shows the full image. Until a Gallery document is published, the page displays published homepage slides and the seven bundled school photos. Publish an empty Gallery to hide them. Without Sanity data, the gallery shows an empty message.
 - The standard menu and footer include both new routes. For custom menus, add `/facilities` and `/gallery` in Site settings and Footer settings.
 
 ### Managing the homepage
 
-In Studio, open **Home page**. Existing pages work with the default layout until you save a custom order.
+In Studio, open **Website pages → Home page**. Expand a section, edit its fields and publish the page. For example, open **About GDIS** to edit the introduction. Publishing includes all pending edits on that page. Existing pages work with the default layout until you save a custom order.
 
-- **Layout and parent links** controls the order after the hero. The default sequence is parent shortcuts, leadership messages, updates and gallery, school introduction, explore cards and the admissions invitation. Add the sections you want to show, then drag them into order. Removing a section keeps its content. Unsetting the whole list restores the default layout.
+- **Section order and visibility** controls the order after the hero. The default sequence is parent shortcuts, leadership messages, updates and gallery, school introduction, explore cards and the admissions invitation. Add the sections you want to show, then drag them into order. Removing a section keeps its content. Unsetting the whole list restores the default layout.
 - **Parent quick links** accepts up to four shortcuts. Choose **Open a page** and enter a supported route or HTTPS URL, or choose **Call school** or **Open directions** to use Site settings. Saving a custom list replaces the default shortcuts.
-- **Hero and quick facts** controls the headline, supporting text, images, both buttons and up to three facts. Only the first slide shows the text, buttons, facts and tinted background. Later slides show the full photo with blurred edges where needed. Navigation stays in place.
-- **Updates and gallery** controls the panel labels, empty states and gallery captions. The single community image is used when a gallery has not been supplied.
-- **School and admissions** controls the introduction, explore cards and closing invitation. The invitation currently links to Contact so parents can reach the office directly.
-- **Leadership** controls portraits, short introductions, the expand and collapse labels, and both full messages. Keep summaries under 280 characters. Check mobile wrapping before publishing.
+- **Welcome banner and slides** controls the headline, supporting text, images, both buttons and up to three facts. Only the first slide shows the text, buttons, facts and tinted background. Later slides show the full photo with blurred edges where needed. Navigation stays in place.
+- **School updates** and **Campus gallery** control the panel labels, empty states and gallery captions. The single community image is used when a gallery has not been supplied.
+- **About GDIS**, **Explore cards** and **Admissions invitation** control the introduction, explore cards and closing invitation. The invitation currently links to Contact so parents can reach the office directly.
+- **Founder and Director**, **Principal’s message** and **Message buttons** control portraits, short introductions, the expand and collapse labels, and both full messages. Keep summaries under 280 characters. Check mobile wrapping before publishing.
 
 ### Verification
 
