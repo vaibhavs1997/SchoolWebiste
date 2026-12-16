@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { ResourceCard } from '@/components/resource-card'
 import type { HomeNoticeContent } from '@/lib/home-content'
 import { noticeDate, downloadUrl, type Notice } from '@/lib/notices'
 
@@ -30,7 +31,7 @@ export function NoticePanel({ labels, notice, event, unavailable }: Props) {
           <h3 className="text-2xl font-bold"><Link className="hover:underline" href={`/notices#${item._id}`}>{item.title}</Link></h3>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">{item.summary}</p>
           <p className="mt-4 text-sm text-[#9a5db4]">{item.eventDate ? labels.dateLabel : labels.publishedLabel} · {noticeDate(item.eventDate || item.publishedAt)}</p>
-          {download && <a className="mt-4 inline-block font-bold text-brand underline" href={download} download>{labels.downloadLabel} ↓</a>}
+          {download && <div className="mt-4"><ResourceCard href={download} download label={labels.downloadLabel} /></div>}
         </> : <p>{unavailable ? labels.unavailable : events ? labels.emptyEvents : labels.emptyNotices}</p>}
       </div>
       <Link href="/notices" className="mt-8 inline-flex rounded-r-full rounded-l-md bg-[#bda372] px-8 py-4 text-lg font-medium text-ink hover:bg-[#a88b57]">{labels.viewMoreLabel} →</Link>

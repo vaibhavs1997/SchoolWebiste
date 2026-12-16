@@ -1,4 +1,5 @@
 import { pageMetadata } from '@/lib/seo'
+import { ResourceCard } from '@/components/resource-card'
 import { PortableText } from 'next-sanity'
 import { downloadUrl, noticeDate } from '@/lib/notices'
 import { getNotices } from '@/sanity/lib/queries'
@@ -34,9 +35,9 @@ export default async function NoticesPage() {
             {item.body?.length ? <div className="mt-5 max-w-3xl space-y-4 leading-relaxed text-ink-soft [&_a]:underline [&_li]:ml-6 [&_ol]:list-decimal [&_ul]:list-disc [&_h2]:text-2xl [&_h3]:text-xl">
               <PortableText value={item.body} />
             </div> : null}
-            {download && <a href={download} download className="mt-6 inline-block rounded-full bg-lime px-6 py-4 text-sm font-bold text-ink">
-              Download {item.attachment?.originalFilename || 'attachment'} ↓
-            </a>}
+            {download && <div className="mt-6">
+              <ResourceCard href={download} download label={item.attachment?.originalFilename || item.title} />
+            </div>}
           </article>
         })}
       </div>

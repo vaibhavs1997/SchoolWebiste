@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ResourceCard } from '@/components/resource-card'
 import Image from 'next/image'
 import type { MarketingPageContent } from '@/lib/site-content'
 import type { FacultyMember } from '@/sanity/lib/queries'
@@ -8,9 +9,8 @@ export function MarketingPage({ content, faculty }: { content: MarketingPageCont
     <main id="main-content" tabIndex={-1}>
       <section className="relative overflow-hidden bg-ink py-20 text-white sm:py-28">{content.heroImage?.url && <><Image src={content.heroImage.url} alt={content.heroImage.alt ?? ''} fill preload quality={90} sizes="100vw" className="object-cover" /><div className="absolute inset-0 bg-linear-to-r from-ink/95 via-ink/80 to-ink/45" /></>}<div className="absolute -right-24 -bottom-60 h-[42rem] w-[42rem] rounded-full border border-lime/20" /><div className="site-shell relative"><p className="eyebrow text-white/65">{content.eyebrow}</p><h1 className="mt-6 max-w-5xl font-display text-5xl font-bold tracking-[-0.07em] sm:text-7xl lg:text-8xl">{content.heroTitle}<br /><em className="font-serif font-normal text-lime">{content.heroAccent}</em></h1><p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75 sm:text-xl">{content.heroSummary}</p></div></section>
       <section className="bg-paper py-16 sm:py-24"><div className="site-shell grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24"><div><p className="section-label">{content.introLabel}</p><h2 className="section-heading">{content.introTitle} <em>{content.introAccent}</em></h2></div><div className="space-y-5 text-lg leading-relaxed text-ink-soft">{content.introBody.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        {content.resources?.length ? <div className="flex flex-wrap gap-x-6 gap-y-3 pt-2">
-          {content.resources.map(resource => <Link key={resource.label} href={resource.href}
-            className="border-b border-brand/35 pb-1 text-base font-bold text-brand hover:border-brand">{resource.label} ↗</Link>)}
+        {content.resources?.length ? <div className="grid gap-3 pt-2">
+          {content.resources.map(resource => <ResourceCard key={resource.label} {...resource} />)}
         </div> : null}
       </div></div></section>
       <section className="bg-cream py-16 sm:py-24"><div className="site-shell"><p className="section-label">{content.featureLabel}</p><h2 className="section-heading mb-10">{content.featureTitle} <em>{content.featureAccent}</em></h2><div className="grid gap-5 md:grid-cols-3">{content.cards.map((card) => <article key={card.title} className="min-h-60 overflow-hidden border border-ink/15 bg-white/45">{card.image?.url && <div className="relative aspect-[16/9]"><Image src={card.image.url} alt={card.image.alt ?? ''} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" /></div>}<div className="p-7"><p className="mb-12 text-xs font-extrabold tracking-[0.14em] text-ink-soft">{card.number}</p><h3 className="font-display text-2xl font-bold tracking-[-0.04em]">{card.title}</h3><p className="mt-3 leading-relaxed text-ink-soft">{card.body}</p></div></article>)}</div></div></section>

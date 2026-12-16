@@ -266,6 +266,19 @@ test('new pages render without a project and published image labels follow the a
   assert.equal(describeSlide({ image: 'https://cdn.sanity.io/images/project/production/new.jpg' }).category, undefined)
 })
 
+test('resource cards distinguish external PDFs, hosted downloads and page links', async () => {
+  const { ResourceCard } = await import('../components/resource-card.tsx')
+  const render = (href, label = 'School guide') => renderToStaticMarkup(ResourceCard({ href, label }))
+  const syllabus = render('https://example.org/syllabus.pdf', 'Entrance syllabus (PDF)')
+  assert.match(syllabus, /Open PDF/)
+  assert.match(syllabus, /target="_blank"/)
+  assert.match(render('https://example.org/document/25', 'Facilities (PDF)'), /Open PDF/)
+  const hosted = render('https://cdn.sanity.io/files/test/production/guide.pdf')
+  assert.match(hosted, /guide.pdf\?dl=School\+guide.pdf/)
+  assert.match(hosted, /Download PDF/)
+  assert.doesNotMatch(render('/gallery'), /download|_blank|PDF/)
+})
+
 test('all default marketing page calls to action and resources have supported destinations', async () => {
   fixture([])
   for (const page of Object.values(marketingPages)) {
