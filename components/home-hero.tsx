@@ -48,7 +48,21 @@ export function HomeHero({ content }: Readonly<{ content: Pick<HomeContent, 'her
         <p className="eyebrow text-white/75">{content.heroEyebrow}</p>
         <h1 className="mt-6 max-w-6xl sm:mt-6 whitespace-pre-line font-display text-[clamp(2.35rem,11.5vw,3rem)] font-bold leading-[.94] tracking-[-0.075em] sm:text-7xl lg:text-[clamp(4.5rem,7vw,6.4rem)]">{heroSlides[0].heading}</h1>
         <p className="mt-5 max-w-xl sm:mt-5 text-lg leading-relaxed text-white/85 sm:text-xl">{heroSlides[0].description}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-4 sm:mt-7 sm:gap-6"><Link href={content.primaryCtaHref} className="rounded-full bg-lime px-7 py-4 text-sm font-bold text-ink transition hover:-translate-y-0.5">{content.primaryCtaLabel} <span aria-hidden="true">↗</span></Link><Link href={content.secondaryCtaHref} className="border-b border-white/60 pb-1 text-sm font-bold transition hover:text-lime">{content.secondaryCtaLabel} <span aria-hidden="true">→</span></Link></div>
+        <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:gap-4">
+          {[
+            { href: content.primaryCtaHref, label: content.primaryCtaLabel, style: 'border-lime bg-lime text-ink hover:border-white hover:bg-white' },
+            { href: content.secondaryCtaHref, label: content.secondaryCtaLabel, style: 'border-white/75 bg-ink/40 text-white hover:border-white hover:bg-white hover:text-ink' },
+          ].map(({ href, label, style }, index) => (
+            <Link key={index} href={href}
+              className={`group inline-flex min-h-13 items-center justify-center gap-3 rounded-full border px-6 py-3 text-center text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${style}`}>
+              {label}
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1">
+                <path d="M4 12h16m-7-7 7 7-7 7" />
+              </svg>
+            </Link>
+          ))}
+        </div>
       </div>
       <div className={`z-10 pb-5 sm:pb-8 ${intro ? 'bg-gradient-to-t from-ink-deep/80 via-ink-deep/35 to-transparent' : ''}`}>
         <div className={`site-shell grid gap-2 border-t border-white/30 pt-5 text-sm sm:grid-cols-3 sm:gap-10 sm:pt-8 ${intro ? '' : 'invisible'}`}>
