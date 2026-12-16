@@ -83,6 +83,7 @@ function clean(value: unknown, key = ''): unknown {
 }
 
 const requiredFields: Record<string, string[]> = {
+  quotes: ['quote', 'author'],
   photos: ['image'], resources: ['label', 'href'], sectionOrder: [], parentLinks: ['label', 'action'],
   navigation: ['label', 'href'], exploreLinks: ['label', 'href'], resourceLinks: ['label', 'href'],
   footerExplore: ['label', 'href'], footerResources: ['label', 'href'],
@@ -261,6 +262,15 @@ export const getGallery = cache(async function getGallery(): Promise<GalleryCont
   const photos = data?.photos?.filter(photo => photo.image.startsWith('https://cdn.sanity.io/images/')) ?? []
   return { ...galleryDefaults, ...data, photos: data?.fromHome ? [...photos.map(describeSlide), ...Object.values(schoolPhotos)] : photos }
 })
+
+export type Testimonial = { quote: string; author: string; role?: string }
+
+export async function getTestimonials() {
+  const data = await read<{ quotes?: Testimonial[] }>(
+    '*[_id == "testimonials"][0]{quotes[]{quote, author, role}}', 'testimonials',
+  )
+  return data?.quotes ?? []
+}
 
 type DocumentFile = { key: string; name: string; href: string; category: string; download?: string; linked: boolean }
 

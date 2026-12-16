@@ -22,6 +22,7 @@ registerHooks({
   },
   resolve(specifier, context, next) {
     if (specifier === 'next/link') return next('next/link.js', context)
+    if (specifier === 'next/navigation') return next('next/navigation.js', context)
     if (specifier === 'next/image') return next('next/image.js?esm', context)
     if (specifier.startsWith('@/components/')) return next(new URL('../' + specifier.slice(2) + '.tsx', import.meta.url).href, context)
     if (!specifier.startsWith('@/')) return next(specifier, context)
@@ -406,6 +407,23 @@ test('documents support 20 ordered entries with links, downloads or both', async
   assert.match(html, /lg:grid-cols-2/)
   fixture([{ _id: 'documentsPage', entries: [{ name: 'Unsafe', href: 'javascript:alert(1)' }] }])
   assert.deepEqual(await cms.getDocuments(), [])
+})
+
+test('shared testimonials appear before the footer in CMS order and skip incomplete entries', async () => {
+  const { default: Layout } = await import('../app/(site)/layout.tsx')
+  const render = async quotes => {
+    fixture([{ _id: 'testimonials', quotes }])
+    return renderToStaticMarkup(await Layout({ children: 'Page content' }))
+  }
+  assert.doesNotMatch(await render([]), /testimonials-title/)
+  const first = { author: 'A', quote: 'First response', role: 'Parent' }
+  const single = await render([first])
+  assert.match(single, /Page content.*testimonials-title.*First response.*Parent.*<footer/s)
+  assert.doesNotMatch(single, /Next testimonial/)
+  const second = { author: 'B', quote: 'Second response' }
+  const multiple = await render([{ author: 'Missing quote' }, second, first])
+  assert.deepEqual(await cms.getTestimonials(), [second, first])
+  assert.match(multiple, /Second response.*Previous testimonial.*Next testimonial/s)
 })
 
 test('public routes have unique canonical URLs and social previews', async () => {

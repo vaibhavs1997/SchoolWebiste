@@ -5,7 +5,7 @@ import { structureTool, type StructureResolver } from 'sanity/structure'
 import { apiVersion, dataset, projectId } from '@/sanity/env'
 import { schemaTypes } from '@/sanity/schemaTypes'
 
-const singletons = new Set(['siteSettings', 'footerSettings', 'homePage', 'admissionPage', 'contactPage', 'galleryPage', 'documentsPage'])
+const singletons = new Set(['siteSettings', 'footerSettings', 'homePage', 'admissionPage', 'contactPage', 'galleryPage', 'documentsPage', 'testimonials'])
 
 const routes = [
   ['about-us', 'About us'],
@@ -39,6 +39,7 @@ const structure: StructureResolver = (S, context) => {
     S.documentTypeListItem('notice').title('Notices and events'),
     S.divider(),
     S.documentTypeListItem('facultyMember').title('Faculty members'),
+    single('testimonials', 'Testimonials'),
     S.listItem().id('shared').title('Site-wide settings').child(
       S.list().title('Site-wide settings').items([
         single('siteSettings', 'Header and school details'),
