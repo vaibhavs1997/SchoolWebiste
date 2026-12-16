@@ -43,29 +43,29 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
   const showPhoto = photo && photo !== failedPhoto && photo.startsWith('https://cdn.sanity.io/images/')
 
   return (
-    <section aria-labelledby="testimonials-title" className="bg-cream py-10 sm:py-16">
+    <section aria-labelledby="testimonials-title" className="bg-cream py-4 sm:py-12">
       <div className="site-shell">
         <figure className="grid overflow-hidden rounded-[2rem] border border-brand/10 bg-white shadow-[0_16px_50px_-28px_rgba(31,64,57,.35)] md:grid-cols-[35%_1fr]">
-          <div className="relative isolate grid place-items-center overflow-hidden bg-brand px-6 py-5 md:py-10">
+          <div className="relative isolate grid place-items-center overflow-hidden bg-brand px-5 py-3 md:py-5">
             <div aria-hidden="true" className="absolute -z-10 aspect-square w-[116%] rounded-full border border-white/15 shadow-[0_0_0_28px_#ffffff08,0_0_0_56px_#ffffff08,0_0_0_84px_#ffffff08]" />
             {showPhoto ? (
-              <div className="relative aspect-[4/5] w-36 overflow-hidden rounded-t-full rounded-b-[6rem] border-4 border-white/80 shadow-[8px_8px_0_#dcf07a] md:w-full md:max-w-64">
-                <Image src={photo} alt={portrait?.alt || ''} fill sizes="(min-width: 768px) 256px, 144px"
+              <div className="relative aspect-[4/5] w-20 overflow-hidden rounded-t-full rounded-b-[6rem] border-4 border-white/80 shadow-[8px_8px_0_#dcf07a] md:w-full md:max-w-48">
+                <Image src={photo} alt={portrait?.alt || ''} fill sizes="(min-width: 768px) 192px, 80px"
                   className="object-cover" style={{ objectPosition: focus ? `${focus.x * 100}% ${focus.y * 100}%` : '50% 35%' }}
                   onError={() => setFailedPhoto(photo)} />
               </div>
-            ) : <div className="w-40 md:w-full md:max-w-72"><CampusIllustration /></div>}
+            ) : <div className="w-23 md:w-full md:max-w-56"><CampusIllustration /></div>}
           </div>
-          <figcaption className="min-w-0 self-center p-6 sm:p-9 lg:p-12">
+          <figcaption className="min-w-0 self-center p-4 sm:px-8 sm:py-6 lg:px-10">
             <h2 id="testimonials-title" className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.18em] text-brand">
-              <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-lime pt-2 font-serif text-4xl leading-none">“</span>
+              <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-lime pt-1 font-serif text-3xl leading-none">“</span>
               Testimonials
             </h2>
             <div aria-live="polite" aria-atomic="true" className="[overflow-wrap:anywhere]">
-              <blockquote className="my-6 whitespace-pre-line font-serif text-xl leading-relaxed text-brand lg:text-2xl lg:leading-relaxed">
+              <blockquote className="my-3 whitespace-pre-line font-serif text-lg leading-normal text-brand lg:text-xl lg:leading-normal">
                 {quote.trim().replace(/^(?:“([\s\S]+)”|"([\s\S]+)")$/, '$1$2')}
               </blockquote>
-              <div className="flex items-center gap-4 border-t border-brand/15 pt-5">
+              <div className="flex items-center gap-4 border-t border-brand/15 pt-3">
                 <div className="min-w-0 flex-1 border-l-4 border-lime pl-3">
                   <p className="text-lg font-bold text-ink">{author}</p>
                   {role && <p className="text-sm text-ink-soft">{role}</p>}
@@ -74,7 +74,7 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
               </div>
             </div>
             {count > 1 && (
-              <div className="mt-5 flex items-center gap-3">
+              <div className="mt-3 flex items-center gap-3">
                 <div aria-hidden="true" className="mr-auto h-1 w-1/3 overflow-hidden rounded-full bg-cream">
                   <div className="h-full bg-brand motion-safe:transition-all" style={{ width: `${100 * (current + 1) / count}%` }} />
                 </div>
