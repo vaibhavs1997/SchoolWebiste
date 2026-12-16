@@ -85,6 +85,8 @@ export const marketingPages: Record<string, MarketingPageContent> = {
     introAccent: 'about progress.',
     introBody: [
       'Your child’s class teacher is a good starting point for questions about school routines, friendships and learning habits. A subject teacher can help with a particular topic or assignment.',
+      'Share what you notice at home, including the small successes. Perhaps your child has started reading aloud to a younger sibling but still finds it hard to retell a story. Ask the teacher what they notice during reading time in class.',
+      'Together, choose one thing to try for a week. After reading a story, for example, ask your child to describe their favourite part and explain why they chose it. At your next conversation, share what got easier and where your child still needed help.',
       'To arrange a conversation, contact the school office with your child’s class and the topic you would like to discuss.',
     ],
     featureLabel: 'In the classroom',

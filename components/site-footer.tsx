@@ -23,11 +23,6 @@ export function SiteFooter({ settings }: Readonly<{ settings: FooterSettings }>)
                 <SocialIcon name={item.platform} />{item.label}
               </a>
             ))}
-            {!settings.socialLinks.some(item => item.platform === 'instagram') && (
-              <span className="flex items-center gap-3 text-lg text-white/55" title="Profile unavailable">
-                <SocialIcon name="instagram" />Instagram<span className="sr-only"> (unavailable)</span>
-              </span>
-            )}
           </div>
         </FooterColumn>
 

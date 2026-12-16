@@ -72,6 +72,7 @@ export const defaultSiteSettings: SiteSettings = {
   socialLinks: [
     { label: 'WhatsApp', href: 'https://wa.me/917830122354', platform: 'whatsapp' },
     { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=100077016930397', platform: 'facebook' },
+    { label: 'Instagram', href: 'https://www.instagram.com/gdisaliganj2020/', platform: 'instagram' },
     { label: 'YouTube', href: 'https://www.youtube.com/@g.d.internationalschool7226', platform: 'youtube' },
   ],
 }
@@ -93,6 +94,7 @@ export const defaultFooterSettings: FooterSettings = {
   resourceLinks: [
     { href: '/admission', label: 'Admissions' },
     { href: '/notices', label: 'Notices & circulars' },
+    documentLink,
     { href: '/contact', label: 'Contact us' },
   ],
   socialTitle: 'Follow along',

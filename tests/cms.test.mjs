@@ -112,6 +112,7 @@ test('header, contact and footer share identity, address and working links', asy
     { _id: 'footerSettings', schoolName: 'Old', addressLineOne: 'Old', resourceLinks: [{}] }])
   const { settings, footerSettings } = await cms.getSettings()
   assert.equal(footerSettings.schoolName, 'Test')
+  assert.equal(footerSettings.socialLinks.find(link => link.platform === 'instagram')?.href, 'https://www.instagram.com/gdisaliganj2020/')
   assert.equal(footerSettings.addressLineOne, settings.addressLineOne)
   assert.deepEqual(settings.navigation.map(item => item.href), ['/notices', '/documents'])
   assert.ok(footerSettings.resourceLinks.some(link => link.href === '/notices'))
@@ -156,6 +157,16 @@ test('notice page renders current circulars, body, stable anchor and named downl
   assert.match(html, /<strong>Term dates<\/strong>/)
   assert.match(html, /dates.pdf\?dl=calendar.pdf/)
   assert.doesNotMatch(html, /Old update/)
+})
+
+test('empty notice board directs families to the office and school resources', async () => {
+  fixture([])
+  const { default: NoticesPage } = await import('../app/(site)/notices/page.tsx')
+  const html = renderToStaticMarkup(await NoticesPage())
+  assert.match(html, /No current notices or events/)
+  for (const path of ['/contact', '/documents', '/admission', '/entrance-exam']) {
+    assert.ok(html.includes(`href="${path}"`))
+  }
 })
 
 test('CMS outage returns page fallbacks and a distinct unavailable feed', async t => {
@@ -291,6 +302,16 @@ test('all default marketing page calls to action and resources have supported de
   for (const route of ['/gallery', '/facilities', '/student']) {
     assert.ok(!settings.navigation.some(link => link.href === route))
     assert.ok(footerSettings.exploreLinks.some(link => link.href === route))
+  }
+})
+
+test('footer includes the document library once and preserves custom labels', async () => {
+  for (const label of ['Document', 'School PDFs']) {
+    const resourceLinks = [{ href: '/contact', label: 'Contact' }]
+    if (label === 'School PDFs') resourceLinks.push({ href: '/documents/', label })
+    fixture([{ _id: 'footerSettings', resourceLinks }])
+    const { footerSettings } = await cms.getSettings()
+    assert.deepEqual(footerSettings.resourceLinks.map(link => link.label), ['Contact', label])
   }
 })
 

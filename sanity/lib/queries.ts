@@ -164,6 +164,9 @@ export const getSettings = cache(async function getSettings() {
   const footerOnly = new Set(['/student', '/facilities', '/gallery'])
   const route = (href: string) => href.replace(/\/$/, '')
   const placed = new Set(footerSettings.exploreLinks.map(link => route(link.href)))
+  if (!placed.has(documentLink.href) && !footerSettings.resourceLinks.some(link => route(link.href) === documentLink.href)) {
+    footerSettings.resourceLinks = [...footerSettings.resourceLinks, documentLink]
+  }
   const missing = [...settings.navigation, ...defaultFooterSettings.exploreLinks].filter(link => {
     const path = route(link.href)
     if (!footerOnly.has(path) || placed.has(path)) return false

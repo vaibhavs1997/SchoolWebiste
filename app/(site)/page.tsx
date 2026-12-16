@@ -14,14 +14,14 @@ export const revalidate = 60
 function Messages({ content }: { content: HomeContent }) {
   return (
     <section className="bg-paper py-10 sm:py-16">
-      <div className="site-shell grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className="site-shell grid gap-10 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-0">
         {[content.leadership, content.principal].map(person => {
           const principal = 'mission' in person
           const paragraphs = principal ? [...person.leftParagraphs, ...person.rightParagraphs] : person.paragraphs
           const intro = person.summary || (principal ? person.mission : paragraphs[0])
           const excerpt = intro.length > 280 ? intro.slice(0, 277).replace(/\s+\S*$/, '') + '…' : intro
           return (
-            <article key={principal ? 'principal' : 'founder'}>
+            <article key={principal ? 'principal' : 'founder'} className="lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:items-start">
               <p className="section-label">{person.label}</p>
               <div className="mt-6 flex items-center gap-5">
                 <Image src={person.image} alt={person.imageAlt} width={116} height={145}
@@ -72,13 +72,14 @@ export default async function HomePage() {
       <nav aria-label={content.parentLabel} className="bg-cream py-5 sm:py-7">
         <div className="site-shell flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-10">
           <p className="eyebrow text-brand">{content.parentLabel}</p>
-          <div className="grid flex-1 grid-cols-2 gap-x-5 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+          <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
             {content.parentLinks.map((link, index) => {
               const href = link.action === 'page' ? link.href : link.action === 'directions'
                 ? settings.directionsUrl : 'tel:' + settings.phone.replace(/[^+\d]/g, '')
               return <Link key={index} href={href}
-                className="flex min-h-12 items-center justify-between gap-2 border-b border-brand/25 py-2 text-sm font-bold text-brand hover:border-brand sm:text-base">
-                {link.label}<span aria-hidden="true" className="text-lg text-olive">↗</span>
+                className="flex min-h-16 items-center justify-between gap-2 rounded-xl border border-brand/15 bg-white p-3 text-sm font-bold leading-snug text-brand shadow-sm transition-colors hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:p-4 sm:text-base">
+                <span className="min-w-0 [overflow-wrap:anywhere]">{link.label}</span>
+                <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-lime text-base text-ink sm:size-8">↗</span>
               </Link>
             })}
           </div>
