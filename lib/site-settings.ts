@@ -71,6 +71,8 @@ export const defaultSiteSettings: SiteSettings = {
   mapEmbedUrl: 'https://www.google.com/maps?q=Hatsari%20Road%2C%20Aliganj%2C%20Etah%2C%20Uttar%20Pradesh%20207247&output=embed',
   socialLinks: [
     { label: 'WhatsApp', href: 'https://wa.me/917830122354', platform: 'whatsapp' },
+    { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=100077016930397', platform: 'facebook' },
+    { label: 'YouTube', href: 'https://www.youtube.com/@g.d.internationalschool7226', platform: 'youtube' },
   ],
 }
 

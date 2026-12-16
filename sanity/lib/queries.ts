@@ -131,6 +131,7 @@ export const getSettings = cache(async function getSettings() {
   ])
   // Retain older published documents until editors move shared values into Site settings.
   const { footerExplore, footerResources, footerMotto, ...current } = site ?? {}
+  const profiles = (current.socialLinks ?? footer?.socialLinks ?? []).filter(link => validProfile(link.href))
   const settings: SiteSettings = {
     ...defaultSiteSettings,
     ...current,
@@ -141,8 +142,10 @@ export const getSettings = cache(async function getSettings() {
     addressLineTwo: current.addressLineTwo ?? footer?.addressLineTwo ?? defaultSiteSettings.addressLineTwo,
     directionsUrl: current.directionsUrl ?? footer?.directionsUrl ?? defaultSiteSettings.directionsUrl,
     mapEmbedUrl: current.mapEmbedUrl ?? footer?.mapEmbedUrl ?? defaultSiteSettings.mapEmbedUrl,
-    socialLinks: (current.socialLinks ?? footer?.socialLinks ?? defaultSiteSettings.socialLinks)
-      .filter(link => validProfile(link.href)),
+    socialLinks: [
+      ...profiles,
+      ...defaultSiteSettings.socialLinks.filter(link => !profiles.some(p => p.platform === link.platform)),
+    ],
   }
   // Older published menus predate the document library.
   if (!settings.navigation.some(item => item.href.replace(/\/$/, '') === documentLink.href)) {

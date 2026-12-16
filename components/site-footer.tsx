@@ -15,7 +15,21 @@ export function SiteFooter({ settings }: Readonly<{ settings: FooterSettings }>)
 
         <FooterColumn title={settings.exploreTitle}><div className="flex flex-col gap-4">{settings.exploreLinks.map((item) => <Link key={`${item.href}-${item.label}`} href={item.href} className="text-lg text-white/75 transition hover:text-lime">{item.label}</Link>)}</div></FooterColumn>
         <FooterColumn title={settings.resourcesTitle}><div className="flex flex-col gap-4">{settings.resourceLinks.map((item) => <Link key={`${item.href}-${item.label}`} href={item.href} className="text-lg text-white/75 transition hover:text-lime">{item.label}</Link>)}</div></FooterColumn>
-        <FooterColumn title={settings.socialTitle}><div className="flex flex-col gap-4">{settings.socialLinks.map((item) => <a key={item.label} href={item.href} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-lg text-white/75 transition hover:text-lime"><SocialIcon name={item.platform} />{item.label}</a>)}</div></FooterColumn>
+        <FooterColumn title={settings.socialTitle}>
+          <div className="flex flex-col gap-4">
+            {settings.socialLinks.map(item => (
+              <a key={item.href} href={item.href} target="_blank" rel="noreferrer"
+                className="flex items-center gap-3 text-lg text-white/75 transition hover:text-lime">
+                <SocialIcon name={item.platform} />{item.label}
+              </a>
+            ))}
+            {!settings.socialLinks.some(item => item.platform === 'instagram') && (
+              <span className="flex items-center gap-3 text-lg text-white/55" title="Profile unavailable">
+                <SocialIcon name="instagram" />Instagram<span className="sr-only"> (unavailable)</span>
+              </span>
+            )}
+          </div>
+        </FooterColumn>
 
         <FooterColumn title={settings.visitTitle}>
           <address className="not-italic text-lg leading-relaxed text-white/75">{settings.addressLineOne}<br />{settings.addressLineTwo}</address>
