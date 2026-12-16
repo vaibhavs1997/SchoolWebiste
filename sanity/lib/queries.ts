@@ -259,28 +259,31 @@ export const getGallery = cache(async function getGallery(): Promise<GalleryCont
   return { ...galleryDefaults, ...data, photos: data?.fromHome ? [...photos.map(describeSlide), ...Object.values(schoolPhotos)] : photos }
 })
 
-type DocumentFile = { key: string; name: string; href: string; download: string }
+type DocumentFile = { key: string; name: string; href: string; category: string; download?: string; linked: boolean }
 
 export async function getDocuments() {
   // The first Studio template assigns this stable key to the calendar.
   const calendar = { _key: 'pdf-0-1', name: 'Annual calendar 2026–27', category: 'Academics & fees' }
   const calendarPath = '/documents/GDIS_Annual_Calendar_2026-27.pdf'
-  type Entry = typeof calendar & { uploaded?: boolean; asset?: { url: string; mimeType: string } }
+  type Entry = { _key: string; name: string; category?: string | null; href?: string; uploaded?: boolean; asset?: { url: string; mimeType: string } }
   const page = await read<{ entries?: Entry[] }>(`*[_id == "documentsPage"][0]{
-    entries[]{_key, name, category, "uploaded": defined(pdf.asset), "asset": pdf.asset->{url, mimeType}}
+    entries[]{_key, name, category, href, "uploaded": defined(pdf.asset), "asset": pdf.asset->{url, mimeType}}
   }`, 'documents')
   const entries: Entry[] = page ? page.entries ?? [] : [calendar]
-  const groups = new Map<string, DocumentFile[]>()
-  for (const { _key, name, category, asset, uploaded } of entries) {
-    if (!name || !category) continue
-    const bundled = _key === calendar._key && !uploaded
-    const href = bundled ? calendarPath : asset?.url
-    if (!href?.endsWith('.pdf') || (!bundled && asset?.mimeType !== 'application/pdf')) continue
-    const download = bundled ? href : downloadUrl({ url: href, originalFilename: name.replace(/[^\p{L}\p{N} ._-]/gu, '_') + '.pdf' })
-    if (!download) continue
-    const files = groups.get(category) ?? []
-    files.push({ key: _key, name, href, download })
-    groups.set(category, files)
+  const files: DocumentFile[] = []
+  for (const { _key, name, category, href, asset, uploaded } of entries) {
+    if (!name?.trim()) continue
+    const link = validLink(href) ? href : undefined
+    const bundled = _key === calendar._key && !uploaded && !link
+    const pdf = bundled ? calendarPath
+      : asset?.mimeType === 'application/pdf' && asset.url?.endsWith('.pdf') ? asset.url : undefined
+    const download = bundled ? calendarPath : pdf ? downloadUrl({
+      url: pdf, originalFilename: name.replace(/[^\p{L}\p{N} ._-]/gu, '_') + '.pdf',
+    }) : undefined
+    const destination = link || (download && pdf)
+    if (!destination) continue
+    files.push({ key: _key, name, category: category?.trim() || 'General documents',
+      href: destination, linked: Boolean(link), download: download || undefined })
   }
-  return Array.from(groups, ([title, files]) => ({ title, files }))
+  return files
 }

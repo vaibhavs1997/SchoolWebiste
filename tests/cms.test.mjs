@@ -338,6 +338,11 @@ test('Document appears once and the reviewed calendar supports CMS replacement a
   const { default: DocumentsPage } = await import('../app/(site)/documents/page.tsx')
   const defaults = schemaTypes.find(type => type.name === 'documentsPage').initialValue.entries
   assert.equal(defaults.length, 20)
+  assert.ok(defaults.every(entry => !entry.category))
+  const fields = schemaTypes.find(type => type.name === 'documentsPage').fields[0].of[0].fields
+  const category = fields.find(field => field.name === 'category')
+  assert.equal(category.options?.list, undefined)
+  assert.equal(category.validation, undefined)
   const page = { _id: 'documentsPage', entries: structuredClone(defaults) }
   const calendar = '/documents/GDIS_Annual_Calendar_2026-27.pdf'
   assert.equal(readFileSync('public' + calendar).subarray(0, 5).toString(), '%PDF-')
@@ -360,7 +365,34 @@ test('Document appears once and the reviewed calendar supports CMS replacement a
   assert.ok(html.includes(`href="${url}" target="_blank"`))
   assert.ok(html.includes(`href="${url}?dl=Annual+calendar+2026_27.pdf"`))
   assert.ok(!html.includes(calendar))
+  assert.match(html, /General documents/)
+  for (const [input, heading] of [['   ', 'General documents'], ['  Campus notices  ', 'Campus notices']]) {
+    page.entries[1].category = input
+    assert.equal((await cms.getDocuments())[0].category, heading)
+  }
   assert.doesNotMatch(html, /Fee chart|Teaching staff/)
+})
+
+test('documents support 20 ordered entries with links, downloads or both', async () => {
+  const { default: DocumentsPage } = await import('../app/(site)/documents/page.tsx')
+  const entries = Array.from({ length: 20 }, (_, i) => ({
+    _key: 'item-' + i, name: 'Resource ' + i, href: 'https://example.org/' + i,
+    category: i % 2 ? 'Office' : 'Academics',
+  }))
+  entries[0].href = '/admission'
+  entries[0].pdf = { asset: { _ref: 'attached' } }
+  fixture([{ _id: 'documentsPage', entries }, {
+    _id: 'attached', url: 'https://cdn.sanity.io/files/test/production/test.pdf', mimeType: 'application/pdf',
+  }])
+  const files = await cms.getDocuments()
+  assert.deepEqual(files.map(file => file.href), entries.map(entry => entry.href))
+  const html = renderToStaticMarkup(await DocumentsPage())
+  assert.equal(html.match(/<li /g)?.length, 20)
+  assert.equal(html.match(/Open link/g)?.length, 19)
+  assert.match(html, /Download Resource 0/)
+  assert.match(html, /lg:grid-cols-2/)
+  fixture([{ _id: 'documentsPage', entries: [{ name: 'Unsafe', href: 'javascript:alert(1)' }] }])
+  assert.deepEqual(await cms.getDocuments(), [])
 })
 
 test('public routes have unique canonical URLs and social previews', async () => {

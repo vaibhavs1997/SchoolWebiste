@@ -1,8 +1,9 @@
+import { checkLink } from '@/lib/site-links'
 import { defineField, defineType } from 'sanity'
 
-const categories = [
+// Preserve the original group indexes for existing document keys.
+const documentGroups = [
   {
-    title: 'Academics & fees',
     files: [
       'Fee chart 2026–27',
       'Annual calendar 2026–27',
@@ -10,7 +11,6 @@ const categories = [
     ],
   },
   {
-    title: 'Affiliation & recognition',
     files: [
       'CBSE affiliation extension letter',
       'CBSE no objection certificate',
@@ -21,7 +21,6 @@ const categories = [
     ],
   },
   {
-    title: 'Campus & safety',
     files: [
       'Building safety certificate',
       'Fire safety NOC',
@@ -31,7 +30,6 @@ const categories = [
     ],
   },
   {
-    title: 'Teaching staff',
     files: [
       'Primary teachers (PRT)',
       'Trained graduate teachers (TGT)',
@@ -39,7 +37,6 @@ const categories = [
     ],
   },
   {
-    title: 'Committees & clubs',
     files: [
       'School management committee',
       'Parent–teacher association (PTA)',
@@ -53,25 +50,29 @@ export const documentsPage = defineType({
   title: 'Documents',
   type: 'document',
   initialValue: {
-    entries: categories.flatMap(({ title, files }, group) => files.map((name, index) => ({
-      _key: `pdf-${group}-${index}`, _type: 'object', name, category: title,
+    entries: documentGroups.flatMap(({ files }, group) => files.map((name, index) => ({
+      _key: `pdf-${group}-${index}`, _type: 'object', name,
     }))),
   },
   fields: [
     defineField({
       name: 'entries', title: 'School documents', type: 'array',
-      description: 'Upload only PDFs cleared for public access. File URLs can be public even in drafts. The 2026–27 calendar is included. Upload a replacement or delete its entry to hide it. Other entries without PDFs stay hidden. Drag to reorder and publish when ready.',
+      description: 'Upload only PDFs cleared for public access. File URLs can be public even in drafts. The 2026–27 calendar is included. Upload a replacement or delete its entry to hide it. Other entries need a PDF or a link to appear. Drag to reorder and publish when ready.',
       of: [{
         type: 'object',
         fields: [
           defineField({ name: 'name', title: 'Document title', type: 'string', validation: rule => rule.required() }),
-          defineField({ name: 'category', type: 'string', options: { list: categories.map(item => item.title) }, validation: rule => rule.required() }),
+          defineField({ name: 'category', title: 'Category (optional)', type: 'string',
+            description: 'Enter a custom heading or leave blank to use General documents.' }),
+          defineField({ name: 'href', title: 'Destination link (optional)', type: 'string',
+            description: 'Enter a school path such as /admission or an https:// address. The title opens this link. An attached PDF remains available for download.',
+            validation: rule => rule.custom(checkLink) }),
           defineField({ name: 'pdf', title: 'Public PDF', type: 'file', options: { accept: 'application/pdf' },
             validation: rule => rule.custom(value => !value?.asset?._ref || value.asset._ref.endsWith('-pdf') || 'Choose a PDF file.') }),
         ],
         preview: {
-          select: { title: 'name', category: 'category', asset: 'pdf.asset._ref', key: '_key' },
-          prepare: ({ title, category, asset, key }) => ({ title, subtitle: asset || key === 'pdf-0-1' ? category : category + ' · No PDF yet' }),
+          select: { title: 'name', category: 'category', href: 'href', asset: 'pdf.asset._ref', key: '_key' },
+          prepare: ({ title, category, href, asset, key }) => ({ title, subtitle: [category?.trim(), href || (!asset && key !== 'pdf-0-1' && 'Add a PDF or link')].filter(Boolean).join(' · ') }),
         },
       }],
     }),
