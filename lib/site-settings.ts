@@ -11,6 +11,7 @@ export type SocialLink = {
 
 export type AdmissionPopup = {
   enabled: boolean
+  poster?: { url: string; alt?: string }
   title: string
   message: string
   linkLabel: string

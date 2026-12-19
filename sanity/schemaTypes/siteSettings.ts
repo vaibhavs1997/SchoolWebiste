@@ -19,6 +19,11 @@ export const siteSettings = defineType({
       description: 'Show the announcement when visitors load the homepage directly. It stays closed during site navigation.',
       fields: [
         defineField({ name: 'enabled', title: 'Enable popup', type: 'boolean', initialValue: false }),
+        defineField({
+          name: 'poster', title: 'Admissions poster', type: 'image',
+          description: 'Optional. Upload the announcement artwork. The full image is shown without cropping.',
+          fields: [defineField({ name: 'alt', title: 'Poster description', type: 'string', description: 'Describe the key information printed on the poster for screen readers.' })],
+        }),
         defineField({ name: 'title', title: 'Heading', type: 'string', validation: rule => rule.required() }),
         defineField({ name: 'message', title: 'Admission details', type: 'text', rows: 4 }),
         defineField({ name: 'linkLabel', title: 'Button label', type: 'string' }),
@@ -47,10 +52,13 @@ export const siteSettings = defineType({
     defineField({ name: 'directionsUrl', fieldset: 'phoneSection', title: 'Directions link', description: 'Full Google Maps or directions URL opened by the “Get directions” link.', type: 'url', validation: rule => rule.uri({ scheme: ['https'] }) }),
     defineField({ name: 'mapEmbedUrl', fieldset: 'phoneSection', title: 'Google Maps embed URL', description: 'Google Maps embed URL used in the footer map. Use the URL ending with output=embed.', type: 'url', validation: rule => rule.uri({ scheme: ['https'] }) }),
     defineField({
-      name: 'socialLinks', fieldset: 'socialLinksSection', title: 'Social links', description: 'Social profiles shown in the footer. Add only active public profiles.', type: 'array', of: [{ type: 'object', fields: [
-        defineField({ name: 'label', title: 'Label', description: 'Accessible name shown beside the social icon.', type: 'string', validation: (rule) => rule.required() }),
-        defineField({ name: 'href', title: 'URL', description: 'Full public profile URL, including https://.', type: 'url', validation: rule => rule.required().custom(value => !value || validProfile(value) || 'Use the complete school profile link.') }),
-        defineField({ name: 'platform', title: 'Platform', description: 'Choose the icon that matches the profile URL.', type: 'string', options: { list: ['instagram', 'facebook', 'youtube', 'whatsapp'] }, validation: (rule) => rule.required() }),
+      name: 'socialLinks', fieldset: 'socialLinksSection', title: 'Social links', description: 'Optional. Only complete public profiles are shown in the footer.', type: 'array', of: [{ type: 'object', preview: {
+        select: { label: 'label', platform: 'platform', href: 'href' },
+        prepare: ({ label, platform, href }) => ({ title: label || platform || 'Optional social link', subtitle: href || 'No URL added' }),
+      }, fields: [
+        defineField({ name: 'label', title: 'Label', description: 'Name shown beside the social icon.', type: 'string' }),
+        defineField({ name: 'href', title: 'URL', description: 'Full public profile URL, including https://.', type: 'url', validation: rule => rule.custom(value => !value || validProfile(value) || 'Use the complete school profile link.') }),
+        defineField({ name: 'platform', title: 'Platform', description: 'Choose the icon that matches the profile URL.', type: 'string', options: { list: ['instagram', 'facebook', 'youtube', 'whatsapp'] } }),
       ] }],
     }),
   ],

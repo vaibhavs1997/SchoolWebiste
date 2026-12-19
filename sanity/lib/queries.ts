@@ -24,7 +24,7 @@ const pageQuery = `*[_type == "page" && slug.current == $slug][0]{
 const siteSettingsQuery = `*[_id == "siteSettings"][0]{
   schoolName, tagline, "logoUrl": logo.asset->url, phone, email,
   announcement, announcementLinkLabel, announcementLinkHref,
-  admissionPopup{enabled, title, message, linkLabel, linkHref},
+  admissionPopup{enabled, title, message, linkLabel, linkHref, "poster": select(defined(poster.asset) => {"url": poster.asset->url, "alt": poster.alt})},
   navigation[]{label, href}, footerExplore[]{label, href}, footerResources[]{label, href},
   footerMotto, addressLineOne, addressLineTwo, directionsUrl, mapEmbedUrl,
   socialLinks[]{label, href, platform}
