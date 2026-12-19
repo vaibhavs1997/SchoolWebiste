@@ -19,11 +19,11 @@ export default async function DocumentsPage() {
         </div>
       </div>
       <div className="site-shell py-10 sm:py-14">
-        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {files.map(({ key, category, name, href, download, linked }) => (
-            <li key={key} className="flex min-w-0 items-center gap-3 rounded-2xl border border-brand/15 bg-white p-4 sm:gap-5 sm:p-5">
+            <li key={key} className="flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-brand/15 bg-white p-4 sm:p-5 xl:gap-3">
               <a href={href} target="_blank" rel="noopener noreferrer"
-                className="group flex min-w-0 flex-1 items-center gap-3 text-brand sm:gap-4">
+                className="group flex min-w-0 flex-1 items-center gap-3 text-brand sm:gap-4 xl:basis-full xl:gap-3">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cream">
                   <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 2.5h9l5 5v14H5z M14 3v5h5 M9 12h6 M9 16h5" />
@@ -38,7 +38,7 @@ export default async function DocumentsPage() {
               </a>
               {download && (
                 <a href={download} download aria-label={`Download ${name} (PDF)`}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-lime px-3 text-sm font-bold text-ink hover:bg-brand hover:text-white">
+                  className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-lime px-3 text-sm font-bold text-ink hover:bg-brand hover:text-white">
                   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
                   </svg>
