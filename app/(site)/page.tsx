@@ -93,8 +93,8 @@ export default async function HomePage() {
       <section className="bg-ink-deep py-10 text-ink sm:py-14">
         <div className="site-shell grid gap-5 lg:grid-cols-[1fr_.9fr]">
           <NoticePanel labels={content.notice} unavailable={updates === null}
-            notice={notices?.find(item => item.featured) ?? notices?.[0]}
-            event={events?.find(item => item.featured) ?? events?.[0]} />
+            notices={notices?.slice(0, 3) ?? []}
+            events={events?.slice(0, 3) ?? []} />
           <article className="overflow-hidden rounded-tr-[4rem] border-[6px] border-[#bda372] bg-paper p-4 sm:rounded-tr-[6rem] sm:p-10">
             <CommunityCarousel items={community.gallery} />
             <div className="bg-[#edf3ee] px-4 py-6 text-center sm:px-7">

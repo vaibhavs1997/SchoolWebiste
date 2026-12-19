@@ -22,6 +22,12 @@ export function isActive(item: Notice, now: number) {
   return true
 }
 
+export function isPublicUpdate(item: Notice, now: number) {
+  if (!item.title?.trim() || !(Date.parse(item.publishedAt) <= now)) return false
+  if (item.expiresAt) return Date.parse(item.expiresAt) > now
+  return item.category === 'Event' || isActive(item, now)
+}
+
 export function noticeDate(value: string) {
   return new Date(value).toLocaleDateString('en-IN', {
     timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric',

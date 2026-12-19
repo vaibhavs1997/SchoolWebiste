@@ -1,7 +1,7 @@
 import { activityPhotos, pageBanners, schoolPhotos } from '@/lib/school-photos'
 import { describeSlide, galleryDefaults, type GalleryContent } from '@/lib/gallery'
 import { cache } from 'react'
-import { downloadUrl, isActive, type Notice } from '@/lib/notices'
+import { downloadUrl, isActive, isPublicUpdate, type Notice } from '@/lib/notices'
 import type { MarketingPageContent } from '@/lib/site-content'
 import { defaultHomeContent, homeSections, type HomeContent } from '@/lib/home-content'
 import { defaultFooterSettings, defaultSiteSettings, documentLink, type FooterSettings, type SiteSettings } from '@/lib/site-settings'
@@ -243,7 +243,7 @@ export async function getNotices(preview = false): Promise<Notice[] | null> {
   try {
     const items = await sanityClient.fetch<Notice[]>(query, {}, { next: { revalidate: 60, tags: ['notices'] } })
     const now = Date.now()
-    return items.filter(item => isActive(item, now))
+    return items.filter(item => preview ? isActive(item, now) : isPublicUpdate(item, now))
   } catch {
     console.error('Could not load Sanity notices.')
     return null

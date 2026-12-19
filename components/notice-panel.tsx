@@ -2,39 +2,53 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { ResourceCard } from '@/components/resource-card'
 import type { HomeNoticeContent } from '@/lib/home-content'
-import { noticeDate, downloadUrl, type Notice } from '@/lib/notices'
+import { noticeDate, type Notice } from '@/lib/notices'
 
-type Props = { labels: HomeNoticeContent; notice?: Notice; event?: Notice; unavailable: boolean }
+type Props = { labels: HomeNoticeContent; notices: Notice[]; events: Notice[]; unavailable: boolean }
 
-export function NoticePanel({ labels, notice, event, unavailable }: Props) {
-  const [events, setEvents] = useState(!notice && !!event)
-  const item = events ? event : notice
-  const download = downloadUrl(item?.attachment)
+export function NoticePanel({ labels, notices, events, unavailable }: Props) {
+  const [showEvents, setShowEvents] = useState(!notices.length && !!events.length)
+  const items = showEvents ? events : notices
 
   return (
-    <article className="border-[6px] border-[#bda372] bg-paper p-4 sm:p-12 lg:p-8 xl:p-12">
-      <h2 className="section-heading !mt-0 text-[#8b713e]">{labels.label}</h2>
-      <div className="mt-7 flex flex-wrap border-b border-[#d2b97e]" role="group" aria-label="Update type">
+    <article className="flex flex-col rounded-3xl border border-lime/40 bg-paper p-5 shadow-lg sm:p-8 xl:p-10">
+      <p className="eyebrow text-brand">School bulletin</p>
+      <h2 className="mt-3 font-display text-4xl font-bold tracking-[-0.06em] text-ink sm:text-5xl">{labels.label}</h2>
+      <div className="mt-6 flex gap-1 rounded-xl bg-cream p-1" role="group" aria-label="Update type">
         {[labels.noticesTab, labels.eventsTab].map((label, index) => (
-          <button key={label} type="button" aria-pressed={events === Boolean(index)}
-            onClick={() => setEvents(Boolean(index))}
-            className="cursor-pointer rounded-t-[2rem] bg-[#cdb68c] px-5 py-3 font-medium text-ink aria-pressed:bg-[#bda372] aria-pressed:underline sm:px-9 sm:py-4 sm:text-lg">
+          <button key={label} type="button" aria-pressed={showEvents === Boolean(index)}
+            onClick={() => setShowEvents(Boolean(index))}
+            className="min-h-11 flex-1 cursor-pointer rounded-lg px-4 py-2 font-bold text-brand transition-colors aria-pressed:bg-brand aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2">
             {label}
           </button>
         ))}
       </div>
-      <div aria-live="polite" className="relative mt-10 border-l-4 border-ink/40 pl-5 sm:pl-10">
-        <span className="absolute -left-[13px] top-0 size-6 rounded-full border-[5px] border-white bg-sky-400 ring-2 ring-sky-400" aria-hidden="true" />
-        {item ? <>
-          <h3 className="text-2xl font-bold"><Link className="hover:underline" href={`/notices#${item._id}`}>{item.title}</Link></h3>
-          <p className="mt-4 text-lg leading-relaxed text-ink-soft">{item.summary}</p>
-          <p className="mt-4 text-sm text-[#9a5db4]">{item.eventDate ? labels.dateLabel : labels.publishedLabel} · {noticeDate(item.eventDate || item.publishedAt)}</p>
-          {download && <div className="mt-4"><ResourceCard href={download} download label={labels.downloadLabel} /></div>}
-        </> : <p>{unavailable ? labels.unavailable : events ? labels.emptyEvents : labels.emptyNotices}</p>}
+      <div aria-live="polite" className="mt-5 flex-1">
+        {items.length ? <ul className="divide-y divide-brand/15">
+          {items.slice(0, 3).map(item => (
+            <li key={item._id}>
+              <Link href={`${showEvents ? '/events' : '/notices'}#${item._id}`}
+                className="group flex items-start gap-3 rounded-xl px-2 py-4 transition-colors hover:bg-brand/5 focus-visible:outline-2">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lime/60 text-brand">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={showEvents ? 'M4 6h16v15H4zM4 10h16M8 3v5m8-5v5M8 14h3' : 'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5'} />
+                  </svg>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-bold uppercase tracking-wide text-brand">{item.category} · {noticeDate(item.eventDate || item.publishedAt)}</span>
+                  <span className="mt-1 block text-lg font-bold leading-snug text-ink group-hover:underline">{item.title}</span>
+                  {item.summary && <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-ink-soft">{item.summary}</span>}
+                </span>
+                <span aria-hidden="true" className="text-brand">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul> : <p className="rounded-xl bg-cream p-5 text-ink-soft">{unavailable ? labels.unavailable : showEvents ? labels.emptyEvents : labels.emptyNotices}</p>}
       </div>
-      <Link href="/notices" className="mt-8 inline-flex rounded-r-full rounded-l-md bg-[#bda372] px-8 py-4 text-lg font-medium text-ink hover:bg-[#a88b57]">{labels.viewMoreLabel} →</Link>
+      <Link href={showEvents ? '/events' : '/notices'} className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-lime px-6 py-3 font-bold text-ink hover:bg-brand hover:text-white">
+        {showEvents ? 'View all events' : labels.viewMoreLabel} <span aria-hidden="true">→</span>
+      </Link>
     </article>
   )
 }

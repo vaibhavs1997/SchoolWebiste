@@ -142,6 +142,14 @@ test('notice feed resolves file references, preserves rich text and excludes exp
   assert.equal((await cms.getNotices(true))[0].body, undefined)
 })
 
+test('published events remain available on the events page after the event date', async () => {
+  fixture([{ _id: 'past-event', _type: 'notice', title: 'School exhibition', category: 'Event',
+    summary: 'Student projects', publishedAt: '2020-01-01', eventDate: '2020-01-10' }])
+  const { default: EventsPage } = await import('../app/(site)/events/page.tsx')
+  assert.match(renderToStaticMarkup(await EventsPage()), /id="past-event"/)
+  assert.deepEqual(await cms.getNotices(true), [])
+})
+
 test('notice page renders current circulars, body, stable anchor and named download', async () => {
   const { default: NoticesPage } = await import('../app/(site)/notices/page.tsx')
   const circular = {
@@ -427,7 +435,7 @@ test('documents support 20 ordered entries with links, downloads or both', async
   assert.equal(html.match(/<li /g)?.length, 20)
   assert.equal(html.match(/Open link/g)?.length, 19)
   assert.match(html, /Download Resource 0/)
-  assert.match(html, /lg:grid-cols-2/)
+  assert.match(html, /xl:grid-cols-3/)
   fixture([{ _id: 'documentsPage', entries: [{ name: 'Unsafe', href: 'javascript:alert(1)' }] }])
   assert.deepEqual(await cms.getDocuments(), [])
 })
@@ -466,7 +474,7 @@ test('public routes have unique canonical URLs and social previews', async () =>
   const { default: robots } = await import('../app/robots.ts')
   const { siteUrl } = await import('../lib/seo.ts')
   const urls = sitemap().map(entry => entry.url)
-  assert.equal(new Set(urls).size, 11)
+  assert.equal(new Set(urls).size, 12)
   assert.equal(robots().sitemap, siteUrl + '/sitemap.xml')
   for (const url of urls) {
     const path = new URL(url).pathname

@@ -20,7 +20,6 @@ export const notice = defineType({
         return !value || typeof start !== 'string' || Date.parse(value) > Date.parse(start) || 'Expiry must be later than publication.'
       }),
     }),
-    defineField({ name: 'featured', title: 'Show on home page', description: 'Prioritise this update in its homepage tab. The newest featured update wins.', type: 'boolean', initialValue: false }),
   ],
   orderings: [{ title: 'Newest first', name: 'publishedAtDesc', by: [{ field: 'publishedAt', direction: 'desc' }] }],
 })
