@@ -13,6 +13,10 @@ export const notice = defineType({
     defineField({ name: 'attachment', title: 'Attachment', description: 'Optional file visitors may download, such as a circular or schedule.', type: 'file' }),
     defineField({ name: 'publishedAt', title: 'Publish date', description: 'Appears on the website from this time. Publish the document to schedule it.', type: 'datetime', validation: rule => rule.required(), initialValue: () => new Date().toISOString() }),
     defineField({
+      name: 'featured', title: 'Previously featured', type: 'boolean', hidden: true,
+      description: 'Legacy field retained for existing entries. The homepage now displays the latest active updates automatically.',
+    }),
+    defineField({
       name: 'expiresAt', title: 'Archive after', type: 'datetime',
       description: 'Optional. Moves the entry to the public archive at this time. Events also move to Past events after their event day in India. Leave blank for notices that should stay active.',
       validation: rule => rule.custom((value, context) => {
