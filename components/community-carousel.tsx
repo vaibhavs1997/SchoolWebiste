@@ -24,7 +24,7 @@ export function CommunityCarousel({ items }: Readonly<{ items: CommunityGalleryI
   return <div onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)} onFocus={() => setIsPaused(true)} onBlur={(event) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsPaused(false)
   }}>
-    <div className="relative aspect-[5/4] overflow-hidden">
+    <div className="relative aspect-[5/4] overflow-hidden rounded-2xl bg-cream">
       <Image src={activeItem.image} alt={activeItem.alt ?? ''} fill sizes="(min-width: 1024px) 42vw, 100vw" className="object-cover object-center transition-opacity duration-500" />
       {items.length > 1 && <>
         <button type="button" onClick={() => setActiveIndex((current) => (current - 1 + items.length) % items.length)} aria-label="Show previous community image" className="absolute left-4 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/75 text-xl text-white transition hover:bg-ink">←</button>
@@ -34,6 +34,6 @@ export function CommunityCarousel({ items }: Readonly<{ items: CommunityGalleryI
         </div>
       </>}
     </div>
-    {activeItem.caption && <p className="mt-3 text-center text-sm text-ink-soft">{activeItem.caption}</p>}
+    {activeItem.caption && <p className="mt-3 text-sm font-medium text-ink-soft">{activeItem.caption}</p>}
   </div>
 }
