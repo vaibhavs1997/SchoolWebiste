@@ -1,7 +1,7 @@
 import { activityPhotos, pageBanners, schoolPhotos } from '@/lib/school-photos'
 import { describeSlide, galleryDefaults, type GalleryContent } from '@/lib/gallery'
 import { cache } from 'react'
-import { downloadUrl, isActive, isPublicUpdate, type Notice } from '@/lib/notices'
+import { downloadUrl, isActive, isPublicUpdate, nextUpdateChange, type Notice } from '@/lib/notices'
 import type { MarketingPageContent } from '@/lib/site-content'
 import { defaultHomeContent, homeSections, type HomeContent } from '@/lib/home-content'
 import { defaultFooterSettings, defaultSiteSettings, documentLink, type FooterSettings, type SiteSettings } from '@/lib/site-settings'
@@ -232,12 +232,16 @@ export async function getContactContent(): Promise<ContactContent> {
 }
 
 export async function getUpdateListingData() {
-  const items = await getNotices()
-  return { items, now: Date.now() }
+  const { items, nextChange } = await getNoticeFeed()
+  return { items, nextChange, now: Date.now() }
 }
 
 export async function getNotices(preview = false): Promise<Notice[] | null> {
-  if (!sanityClient) return []
+  return (await getNoticeFeed(preview)).items
+}
+
+export async function getNoticeFeed(preview = false): Promise<{ items: Notice[] | null; nextChange: number | null }> {
+  if (!sanityClient) return { items: [], nextChange: null }
   // Keep rich text intact, including empty mark arrays. Never send the full body to the homepage.
   const query = `*[_type == "notice" && defined(title)] | order(coalesce(publishedAt, _createdAt) desc){
     _id, title, summary, featured, eventDate, expiresAt,
@@ -246,12 +250,15 @@ export async function getNotices(preview = false): Promise<Notice[] | null> {
     ${preview ? '' : ', body'}
   }`
   try {
-    const items = await sanityClient.fetch<Notice[]>(query, {}, { next: { revalidate: 60, tags: ['notices'] } })
+    const items = await sanityClient.fetch<Notice[]>(query, {}, { cache: 'no-store' })
     const now = Date.now()
-    return items.filter(item => preview ? isActive(item, now) : isPublicUpdate(item, now))
+    return {
+      items: items.filter(item => preview ? isActive(item, now) : isPublicUpdate(item, now)),
+      nextChange: nextUpdateChange(items, now),
+    }
   } catch {
     console.error('Could not load Sanity notices.')
-    return null
+    return { items: null, nextChange: null }
   }
 }
 

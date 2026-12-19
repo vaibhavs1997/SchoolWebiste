@@ -1,11 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToStaticMarkup as renderReactMarkup } from 'react-dom/server'
+import { createElement } from 'react'
+import routerContext from 'next/dist/shared/lib/app-router-context.shared-runtime.js'
 import ts from 'typescript'
 import { registerHooks } from 'node:module'
 import { evaluate, parse } from 'groq-js'
 import { createSchema } from 'sanity'
+
+function renderToStaticMarkup(element) {
+  return renderReactMarkup(createElement(routerContext.AppRouterContext.Provider, { value: {} }, element))
+}
 
 // Resolve the application alias in Node's built-in TypeScript runner.
 registerHooks({
@@ -459,9 +465,10 @@ test('documents support 20 ordered entries with links, downloads or both', async
 
 test('shared testimonials appear before the footer in CMS order and skip incomplete entries', async () => {
   const { default: Layout } = await import('../app/(site)/layout.tsx')
+  const renderLayout = async () => renderToStaticMarkup(await Layout({ children: 'Page content' }))
   const render = async quotes => {
     fixture([{ _id: 'testimonials', quotes }])
-    return renderToStaticMarkup(await Layout({ children: 'Page content' }))
+    return renderLayout()
   }
   assert.doesNotMatch(await render([]), /testimonials-title/)
   const first = { author: 'A', quote: 'First response', role: 'Parent' }
@@ -474,7 +481,7 @@ test('shared testimonials appear before the footer in CMS order and skip incompl
   fixture([{ _id: 'testimonials', quotes: [{ ...first, quote: '"First response"',
     portrait: { asset: { _ref: photo._id }, alt: 'Portrait of A', hotspot: { x: 0.3, y: 0.4 } },
   }] }, photo])
-  const portrait = renderToStaticMarkup(await Layout({ children: 'Page content' }))
+  const portrait = await renderLayout()
   assert.match(portrait, /alt="Portrait of A"/)
   assert.match(portrait, /object-position:30% 40%/)
   assert.doesNotMatch(portrait, /&quot;First response|viewBox="0 0 300 300"/)

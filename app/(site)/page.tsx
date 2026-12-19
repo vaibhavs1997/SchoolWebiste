@@ -8,9 +8,10 @@ import type { Metadata } from 'next'
 import { HomeHero } from '@/components/home-hero'
 import { CommunityCarousel } from '@/components/community-carousel'
 import { NoticePanel } from '@/components/notice-panel'
-import { getHomeContent, getNotices, getSettings } from '@/sanity/lib/queries'
+import { getHomeContent, getNoticeFeed, getSettings } from '@/sanity/lib/queries'
+import { UpdatesRefresh } from '@/components/updates-refresh'
 
-export const revalidate = 60
+export const revalidate = 0
 
 function Messages({ content }: { content: HomeContent }) {
   return (
@@ -62,7 +63,7 @@ function Messages({ content }: { content: HomeContent }) {
 }
 
 export default async function HomePage() {
-  const [content, updates, { settings }] = await Promise.all([getHomeContent(), getNotices(true), getSettings()])
+  const [content, { items: updates, nextChange }, { settings }] = await Promise.all([getHomeContent(), getNoticeFeed(true), getSettings()])
   const notices = updates?.filter(item => item.category !== 'Event')
   const events = updates?.filter(item => item.category === 'Event')
   const { community, viewpoint, explore, admissions, heroSlides, heroStats, heroEyebrow,
@@ -163,6 +164,7 @@ export default async function HomePage() {
   }
 
   return <main id="main-content" tabIndex={-1}>
+    <UpdatesRefresh nextChange={nextChange} />
     <HomeHero content={{ heroSlides, heroStats, heroEyebrow, primaryCtaHref, primaryCtaLabel, secondaryCtaHref, secondaryCtaLabel, scrollLabel }} />
     {content.sectionOrder.map(key => <div key={key} data-section={key}>{sections[key]}</div>)}
   </main>

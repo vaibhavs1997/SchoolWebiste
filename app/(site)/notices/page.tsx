@@ -1,4 +1,5 @@
 import { UpdateListing } from '@/components/update-listing'
+import { UpdatesRefresh } from '@/components/updates-refresh'
 import { ResourceCard } from '@/components/resource-card'
 import type { UpdateSearch } from '@/lib/notices'
 import { pageMetadata } from '@/lib/seo'
@@ -9,8 +10,9 @@ export const metadata = pageMetadata('/notices', 'Notices and circulars',
 export const revalidate = 60
 
 export default async function NoticesPage(props: { searchParams: Promise<UpdateSearch> }) {
-  const [{ items, now }, params] = await Promise.all([getUpdateListingData(), props?.searchParams ?? {}])
+  const [{ items, now, nextChange }, params] = await Promise.all([getUpdateListingData(), props?.searchParams ?? {}])
   return <main id="main-content" tabIndex={-1}>
+    <UpdatesRefresh nextChange={nextChange} />
     <section className="bg-ink py-12 text-white sm:py-16">
       <div className="site-shell">
         <p className="eyebrow text-white/75">School updates</p>

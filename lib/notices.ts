@@ -26,6 +26,21 @@ export function isPublicUpdate(item: Notice, now: number) {
   return Boolean(item.title?.trim()) && Date.parse(item.publishedAt) <= now
 }
 
+export function nextUpdateChange(items: Notice[], now: number): number | null {
+  const times = items.flatMap(item => {
+    const published = Date.parse(item.publishedAt)
+    if (!item.title?.trim() || !Number.isFinite(published)) return []
+    if (published > now) return [published]
+    if (!isActive(item, now)) return []
+    return [
+      item.expiresAt ? Date.parse(item.expiresAt) : NaN,
+      item.category === 'Event' && item.eventDate
+        ? Date.parse(item.eventDate + 'T00:00:00+05:30') + 86400000 : NaN,
+    ]
+  }).filter(time => Number.isFinite(time) && time > now)
+  return times.length ? Math.min(...times) : null
+}
+
 export type UpdateSearch = { view?: string; q?: string; page?: string; entry?: string }
 
 export function browseUpdates(items: Notice[], kind: 'notices' | 'events', params: UpdateSearch, now: number) {
