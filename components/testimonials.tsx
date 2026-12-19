@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Testimonial } from '@/sanity/lib/queries'
 
 function CampusIllustration() {
@@ -35,6 +35,25 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
   const [index, setIndex] = useState(0)
   const [failedPhoto, setFailedPhoto] = useState('')
   const count = quotes.length
+  const [playing, setPlaying] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const rotating = count > 1 && playing && !hovered
+
+  useEffect(() => {
+    if (count < 2) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncMotion = () => setPlaying(!motion.matches)
+    syncMotion()
+    motion.addEventListener('change', syncMotion)
+    return () => motion.removeEventListener('change', syncMotion)
+  }, [count])
+
+  useEffect(() => {
+    if (!rotating) return
+    const timer = window.setTimeout(() => setIndex(i => (i + 1) % count), 10000)
+    return () => window.clearTimeout(timer)
+  }, [rotating, count, index])
+
   if (!count) return null
   const current = index % count
   const { quote, author, role, portrait } = quotes[current]
@@ -44,7 +63,10 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
 
   return (
     <section aria-labelledby="testimonials-title" className="bg-cream py-4 sm:py-12">
-      <div className="site-shell">
+      <div className="site-shell"
+        onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true) }}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={event => { if (event.target.matches(':focus-visible')) setPlaying(false) }}>
         <figure className="grid overflow-hidden rounded-[2rem] border border-brand/10 bg-white shadow-[0_16px_50px_-28px_rgba(31,64,57,.35)] md:grid-cols-[35%_1fr]">
           <div className="relative isolate grid place-items-center overflow-hidden bg-brand px-5 py-3 md:py-5">
             <div aria-hidden="true" className="absolute -z-10 aspect-square w-[116%] rounded-full border border-white/15 shadow-[0_0_0_28px_#ffffff08,0_0_0_56px_#ffffff08,0_0_0_84px_#ffffff08]" />
@@ -61,7 +83,7 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
               <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-lime pt-1 font-serif text-3xl leading-none">“</span>
               Testimonials
             </h2>
-            <div aria-live="polite" aria-atomic="true" className="[overflow-wrap:anywhere]">
+            <div aria-live={rotating ? 'off' : 'polite'} aria-atomic="true" className="[overflow-wrap:anywhere]">
               <blockquote className="my-3 whitespace-pre-line font-serif text-lg leading-normal text-brand lg:text-xl lg:leading-normal">
                 {quote.trim().replace(/^(?:“([\s\S]+)”|"([\s\S]+)")$/, '$1$2')}
               </blockquote>
@@ -78,6 +100,13 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
                 <div aria-hidden="true" className="mr-auto h-1 w-1/3 overflow-hidden rounded-full bg-cream">
                   <div className="h-full bg-brand motion-safe:transition-all" style={{ width: `${100 * (current + 1) / count}%` }} />
                 </div>
+                <button type="button" aria-label={playing ? 'Pause testimonials' : 'Play testimonials'}
+                  onClick={() => setPlaying(value => !value)}
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-lime text-brand hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">
+                  <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="currentColor">
+                    <path d={playing ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 3v14l12-7z'} />
+                  </svg>
+                </button>
                 {[-1, 1].map(step => (
                   <button key={step} type="button" aria-label={step < 0 ? 'Previous testimonial' : 'Next testimonial'}
                     onClick={() => setIndex(i => (i + step + count) % count)}

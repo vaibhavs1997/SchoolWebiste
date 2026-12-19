@@ -162,5 +162,8 @@ export default async function HomePage() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getHomeContent()
-  return pageMetadata('/', content.seoTitle ?? 'Home', content.seoDescription, content.heroSlides[0]?.image)
+  return {
+    ...pageMetadata('/', content.seoTitle ?? 'Home', content.seoDescription, content.heroSlides[0]?.image),
+    title: { absolute: 'G.D. International School' },
+  }
 }

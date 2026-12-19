@@ -441,6 +441,7 @@ test('shared testimonials appear before the footer in CMS order and skip incompl
   const single = await render([first])
   assert.match(single, /Page content.*testimonials-title.*First response.*Parent.*<footer/s)
   assert.doesNotMatch(single, /Next testimonial/)
+  assert.doesNotMatch(single, /Play testimonials/)
   assert.match(single, /viewBox="0 0 300 300"/)
   const photo = { _id: 'portrait', url: 'https://cdn.sanity.io/images/test/production/author-400x500.jpg' }
   fixture([{ _id: 'testimonials', quotes: [{ ...first, quote: '"First response"',
@@ -454,6 +455,7 @@ test('shared testimonials appear before the footer in CMS order and skip incompl
   const multiple = await render([{ author: 'Missing quote' }, second, first])
   assert.deepEqual(await cms.getTestimonials(), [second, first])
   assert.match(multiple, /Second response.*Previous testimonial.*Next testimonial/s)
+  assert.match(multiple, /Play testimonials/)
 })
 
 test('public routes have unique canonical URLs and social previews', async () => {
