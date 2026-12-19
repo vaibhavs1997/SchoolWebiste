@@ -1,4 +1,5 @@
 import { pageMetadata } from '@/lib/seo'
+import { SectionIllustration } from '@/components/section-illustration'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { HomeContent, HomeSection } from '@/lib/home-content'
@@ -127,6 +128,7 @@ export default async function HomePage() {
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {content.highlights.map((item, index) => (
               <Link key={index} href={item.href} className="group flex flex-col border border-ink/15 bg-white/45 p-6 transition hover:-translate-y-1 hover:bg-white">
+                <SectionIllustration title={item.title} />
                 <span className="text-xs font-extrabold tracking-[0.14em] text-ink-soft">{String(index + 1).padStart(2, '0')}</span>
                 <h3 className="mt-5 font-display text-2xl font-bold tracking-[-0.04em]">{item.title}</h3>
                 <p className="mt-3 flex-1 leading-relaxed text-ink-soft">{item.body}</p>
