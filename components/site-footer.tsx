@@ -28,7 +28,14 @@ export function SiteFooter({ settings }: Readonly<{ settings: FooterSettings }>)
 
         <FooterColumn title={settings.visitTitle}>
           <address className="not-italic text-lg leading-relaxed text-white/75">{settings.addressLineOne}<br />{settings.addressLineTwo}</address>
-          <a className="mt-4 inline-flex text-base font-bold text-lime transition hover:text-white" href={settings.directionsUrl} target="_blank" rel="noreferrer">{settings.directionsLabel} ↗</a>
+          <a className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-5 py-3 text-sm font-bold text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime"
+            href={settings.directionsUrl} target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z" /><circle cx="12" cy="10" r="2.5" />
+            </svg>
+            {settings.directionsLabel.replace(/\s*[↗→]+\s*$/, '')}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
           <iframe title={`${settings.schoolName} location`} className="mt-7 h-28 w-full border-0" loading="lazy" src={settings.mapEmbedUrl} />
         </FooterColumn>
       </div>

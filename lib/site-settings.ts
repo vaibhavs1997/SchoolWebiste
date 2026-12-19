@@ -9,7 +9,16 @@ export type SocialLink = {
   platform: 'instagram' | 'facebook' | 'youtube' | 'whatsapp'
 }
 
+export type AdmissionPopup = {
+  enabled: boolean
+  title: string
+  message: string
+  linkLabel: string
+  linkHref: string
+}
+
 export type SiteSettings = {
+  admissionPopup: AdmissionPopup
   schoolName: string
   tagline: string
   logoUrl?: string
@@ -50,6 +59,13 @@ export type FooterSettings = {
 export const documentLink = { href: '/documents', label: 'Document' }
 
 export const defaultSiteSettings: SiteSettings = {
+  admissionPopup: {
+    enabled: false,
+    title: 'Admissions are open',
+    message: 'Explore admission details and contact the school to learn more about applying.',
+    linkLabel: 'Explore admissions',
+    linkHref: '/admission',
+  },
   schoolName: 'G.D. International School',
   tagline: 'Inspiring Lifelong Learning',
   phone: '+91 78301 22354',

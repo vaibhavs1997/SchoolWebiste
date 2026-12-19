@@ -8,19 +8,28 @@ export function UpdateListing({ items, kind, params, now }: { items: Notice[] | 
   const { past, query, page, pages, total } = result
   function href(view: string, pageNumber = 1, search = query) {
     const values = new URLSearchParams()
+    if (kind === 'events') values.set('tab', 'events')
     if (view === 'past') values.set('view', 'past')
     if (search) values.set('q', search)
     if (pageNumber > 1) values.set('page', String(pageNumber))
     const suffix = values.toString()
-    return `/${kind}${suffix ? '?' + suffix : ''}#bulletin`
+    return `/notices${suffix ? '?' + suffix : ''}#bulletin`
   }
   const views = kind === 'events' ? ['Upcoming events', 'Past events'] : ['Active notices', 'Archived notices']
   return <section id="bulletin" className="site-shell scroll-mt-6 py-10 sm:py-14" aria-label={kind === 'events' ? 'School events' : 'School notices'}>
+    <nav aria-label="School updates" className="mb-6 flex flex-wrap gap-3 border-b border-brand/20 pb-5">
+      {(['notices', 'events'] as const).map(tab => <Link key={tab} href={tab === 'events' ? '/notices?tab=events#bulletin' : '/notices#bulletin'}
+        aria-current={kind === tab ? 'page' : undefined}
+        className={`rounded-xl px-5 py-3 font-bold ${kind === tab ? 'bg-brand text-white' : 'bg-cream text-brand hover:bg-lime'}`}>
+        {tab === 'events' ? 'Events' : 'Notices & circulars'}
+      </Link>)}
+    </nav>
     <nav aria-label="Update period" className="flex flex-wrap gap-2">
       {views.map((label, index) => <Link key={label} href={href(index ? 'past' : 'current')} aria-current={past === Boolean(index) ? 'page' : undefined}
         className={`rounded-full px-5 py-3 font-bold ${past === Boolean(index) ? 'bg-brand text-white' : 'bg-cream text-brand hover:bg-lime'}`}>{label}</Link>)}
     </nav>
-    <form action={`/${kind}#bulletin`} method="get" className="mt-5 flex flex-wrap gap-3">
+    <form action="/notices#bulletin" method="get" className="mt-5 flex flex-wrap gap-3">
+      {kind === 'events' && <input type="hidden" name="tab" value="events" />}
       {past && <input type="hidden" name="view" value="past" />}
       <label className="min-w-0 flex-1">
         <span className="sr-only">Search titles and summaries</span>

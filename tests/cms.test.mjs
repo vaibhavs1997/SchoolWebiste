@@ -168,8 +168,11 @@ test('notice feed preserves archived updates and resolves file references', asyn
 test('published events remain available on the events page after the event date', async () => {
   fixture([{ _id: 'past-event', _type: 'notice', title: 'School exhibition', category: 'Event',
     summary: 'Student projects', publishedAt: '2020-01-01', eventDate: '2020-01-10' }])
+  const { default: NoticesPage } = await import('../app/(site)/notices/page.tsx')
+  assert.match(renderToStaticMarkup(await NoticesPage({ searchParams: Promise.resolve({ tab: 'events', view: 'past' }) })), /id="past-event"/)
   const { default: EventsPage } = await import('../app/(site)/events/page.tsx')
-  assert.match(renderToStaticMarkup(await EventsPage({ searchParams: Promise.resolve({ view: 'past' }) })), /id="past-event"/)
+  await assert.rejects(EventsPage({ searchParams: Promise.resolve({ view: 'past' }) }),
+    error => error.digest?.includes('/notices?tab=events&view=past'))
   assert.deepEqual(await cms.getNotices(true), [])
 })
 
@@ -498,7 +501,7 @@ test('public routes have unique canonical URLs and social previews', async () =>
   const { default: robots } = await import('../app/robots.ts')
   const { siteUrl } = await import('../lib/seo.ts')
   const urls = sitemap().map(entry => entry.url)
-  assert.equal(new Set(urls).size, 12)
+  assert.equal(new Set(urls).size, 11)
   assert.equal(robots().sitemap, siteUrl + '/sitemap.xml')
   for (const url of urls) {
     const path = new URL(url).pathname

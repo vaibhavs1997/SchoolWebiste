@@ -24,6 +24,7 @@ const pageQuery = `*[_type == "page" && slug.current == $slug][0]{
 const siteSettingsQuery = `*[_id == "siteSettings"][0]{
   schoolName, tagline, "logoUrl": logo.asset->url, phone, email,
   announcement, announcementLinkLabel, announcementLinkHref,
+  admissionPopup{enabled, title, message, linkLabel, linkHref},
   navigation[]{label, href}, footerExplore[]{label, href}, footerResources[]{label, href},
   footerMotto, addressLineOne, addressLineTwo, directionsUrl, mapEmbedUrl,
   socialLinks[]{label, href, platform}
@@ -136,6 +137,11 @@ export const getSettings = cache(async function getSettings() {
   const settings: SiteSettings = {
     ...defaultSiteSettings,
     ...current,
+    admissionPopup: {
+      ...defaultSiteSettings.admissionPopup,
+      ...current.admissionPopup,
+      enabled: current.admissionPopup?.enabled === true,
+    },
     schoolName: current.schoolName ?? footer?.schoolName ?? defaultSiteSettings.schoolName,
     tagline: current.tagline ?? footer?.tagline ?? defaultSiteSettings.tagline,
     logoUrl: current.logoUrl ?? footer?.logoUrl,

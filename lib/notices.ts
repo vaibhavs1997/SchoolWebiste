@@ -41,7 +41,7 @@ export function nextUpdateChange(items: Notice[], now: number): number | null {
   return times.length ? Math.min(...times) : null
 }
 
-export type UpdateSearch = { view?: string; q?: string; page?: string; entry?: string }
+export type UpdateSearch = { tab?: string; view?: string; q?: string; page?: string; entry?: string }
 
 export function browseUpdates(items: Notice[], kind: 'notices' | 'events', params: UpdateSearch, now: number) {
   const past = params.view === 'past'

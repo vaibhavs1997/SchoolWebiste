@@ -28,7 +28,7 @@ export function NoticePanel({ labels, notices, events, unavailable }: Props) {
         {items.length ? <ul className="divide-y divide-brand/15">
           {items.slice(0, 3).map(item => (
             <li key={item._id}>
-              <Link href={`${showEvents ? '/events' : '/notices'}?entry=${encodeURIComponent(item._id)}#${item._id}`}
+              <Link href={`/notices?${showEvents ? 'tab=events&' : ''}entry=${encodeURIComponent(item._id)}#${item._id}`}
                 className="group flex items-start gap-3 rounded-xl px-2 py-4 transition-colors hover:bg-brand/5 focus-visible:outline-2">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lime/60 text-brand">
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -46,7 +46,7 @@ export function NoticePanel({ labels, notices, events, unavailable }: Props) {
           ))}
         </ul> : <p className="rounded-xl bg-cream p-5 text-ink-soft">{unavailable ? labels.unavailable : showEvents ? labels.emptyEvents : labels.emptyNotices}</p>}
       </div>
-      <Link href={showEvents ? '/events' : '/notices'} className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-lime px-6 py-3 font-bold text-ink hover:bg-brand hover:text-white">
+      <Link href={showEvents ? '/notices?tab=events' : '/notices'} className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-lime px-6 py-3 font-bold text-ink hover:bg-brand hover:text-white">
         {showEvents ? 'View all events' : labels.viewMoreLabel} <span aria-hidden="true">→</span>
       </Link>
     </article>

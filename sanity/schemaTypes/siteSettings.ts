@@ -8,11 +8,23 @@ export const siteSettings = defineType({
   fieldsets: [
     { name: 'schoolNameSection', title: 'School identity', options: { collapsible: true, collapsed: true } },
     { name: 'announcementSection', title: 'Announcement bar', options: { collapsible: true, collapsed: true } },
+    { name: 'admissionPopupSection', title: 'Admissions popup', options: { collapsible: true, collapsed: true } },
     { name: 'navigationSection', title: 'Header links', options: { collapsible: true, collapsed: true } },
     { name: 'phoneSection', title: 'Contact and location', options: { collapsible: true, collapsed: true } },
     { name: 'socialLinksSection', title: 'Social media', options: { collapsible: true, collapsed: true } },
   ],
   fields: [
+    defineField({
+      name: 'admissionPopup', fieldset: 'admissionPopupSection', title: 'Admissions popup', type: 'object',
+      description: 'Show an admissions announcement when visitors first open the site in a browser tab.',
+      fields: [
+        defineField({ name: 'enabled', title: 'Enable popup', type: 'boolean', initialValue: false }),
+        defineField({ name: 'title', title: 'Heading', type: 'string', validation: rule => rule.required() }),
+        defineField({ name: 'message', title: 'Admission details', type: 'text', rows: 4 }),
+        defineField({ name: 'linkLabel', title: 'Button label', type: 'string' }),
+        defineField({ name: 'linkHref', title: 'Button link', description: 'Use /admission or a complete https:// URL.', type: 'string', validation: rule => rule.custom(checkLink) }),
+      ],
+    }),
     defineField({ name: 'schoolName', fieldset: 'schoolNameSection', title: 'School name', description: 'Official school name shown in the header, footer, metadata, and accessibility labels.', type: 'string', validation: (rule) => rule.required() }),
     defineField({ name: 'tagline', fieldset: 'schoolNameSection', title: 'Tagline', description: 'Short phrase shown below the school name.', type: 'string' }),
     defineField({
