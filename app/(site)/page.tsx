@@ -10,6 +10,7 @@ import { CommunityCarousel } from '@/components/community-carousel'
 import { NoticePanel } from '@/components/notice-panel'
 import { getHomeContent, getNoticeFeed, getSettings } from '@/sanity/lib/queries'
 import { UpdatesRefresh } from '@/components/updates-refresh'
+import { AdmissionsPopup } from '@/components/admissions-popup'
 
 export const revalidate = 0
 
@@ -164,6 +165,7 @@ export default async function HomePage() {
   }
 
   return <main id="main-content" tabIndex={-1}>
+    <AdmissionsPopup popup={settings.admissionPopup} />
     <UpdatesRefresh nextChange={nextChange} />
     <HomeHero content={{ heroSlides, heroStats, heroEyebrow, primaryCtaHref, primaryCtaLabel, secondaryCtaHref, secondaryCtaLabel, scrollLabel }} />
     {content.sectionOrder.map(key => <div key={key} data-section={key}>{sections[key]}</div>)}

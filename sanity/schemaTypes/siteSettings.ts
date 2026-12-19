@@ -16,7 +16,7 @@ export const siteSettings = defineType({
   fields: [
     defineField({
       name: 'admissionPopup', fieldset: 'admissionPopupSection', title: 'Admissions popup', type: 'object',
-      description: 'Show an admissions announcement when visitors first open the site in a browser tab.',
+      description: 'Show the announcement when visitors load the homepage directly. It stays closed during site navigation.',
       fields: [
         defineField({ name: 'enabled', title: 'Enable popup', type: 'boolean', initialValue: false }),
         defineField({ name: 'title', title: 'Heading', type: 'string', validation: rule => rule.required() }),

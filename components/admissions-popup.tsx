@@ -5,28 +5,22 @@ import { useEffect, useRef } from 'react'
 import type { AdmissionPopup } from '@/lib/site-settings'
 import { validLink } from '@/lib/site-links'
 
+// This module is reset on a full page load and retained during site navigation.
+let shownOnInitialLoad = false
+
 export function AdmissionsPopup({ popup }: { popup: AdmissionPopup }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const storageKey = `admissions-popup:${JSON.stringify([popup.title, popup.message, popup.linkLabel, popup.linkHref])}`
   const href = validLink(popup.linkHref) ? popup.linkHref : '/admission'
 
   useEffect(() => {
-    if (!popup.enabled || !popup.title || !dialog.current) return
-    try {
-      if (sessionStorage.getItem(storageKey)) return
-    } catch {
-      // The popup still works when browser storage is unavailable.
+    if (!popup.enabled || !popup.title || !dialog.current || shownOnInitialLoad) return
+    const navigation = performance.getEntriesByType('navigation')[0]
+    if (!navigation || new URL(navigation.name).pathname !== '/') return
+    if (!dialog.current.open) {
+      dialog.current.showModal()
+      shownOnInitialLoad = true
     }
-    if (!dialog.current.open) dialog.current.showModal()
-  }, [popup.enabled, popup.title, storageKey])
-
-  function rememberDismissal() {
-    try {
-      sessionStorage.setItem(storageKey, 'dismissed')
-    } catch {
-      // Closing the dialog remains available without storage.
-    }
-  }
+  }, [popup.enabled, popup.title])
 
   if (!popup.enabled || !popup.title) return null
 
@@ -36,7 +30,6 @@ export function AdmissionsPopup({ popup }: { popup: AdmissionPopup }) {
     ref={dialog}
     aria-labelledby="admissions-popup-title"
     aria-describedby={popup.message ? 'admissions-popup-description' : undefined}
-    onClose={rememberDismissal}
     onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
     className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-3xl border-0 bg-[#193a33] p-0 text-white shadow-2xl backdrop:bg-black/60"
   >
@@ -46,11 +39,12 @@ export function AdmissionsPopup({ popup }: { popup: AdmissionPopup }) {
       <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-[#d8ed75]">Admissions</p>
       <h2 id="admissions-popup-title" className="relative pr-8 text-3xl font-semibold leading-tight sm:text-4xl">{popup.title}</h2>
       {popup.message && <p id="admissions-popup-description" className="relative mt-4 whitespace-pre-line text-base leading-relaxed text-white/85">{popup.message}</p>}
-      {popup.linkLabel && <div className="relative mt-6">
-        {href.startsWith('/')
+      <div className="relative mt-6 flex flex-wrap items-center gap-4">
+        {popup.linkLabel && (href.startsWith('/')
           ? <Link href={href} onClick={() => dialog.current?.close()} className={buttonClass}>{popup.linkLabel} →</Link>
-          : <a href={href} onClick={() => dialog.current?.close()} className={buttonClass}>{popup.linkLabel} →</a>}
-      </div>}
+          : <a href={href} onClick={() => dialog.current?.close()} className={buttonClass}>{popup.linkLabel} →</a>)}
+        <button type="button" onClick={() => dialog.current?.close()} className="rounded-full border border-white/40 px-6 py-3 font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4">Close</button>
+      </div>
     </div>
   </dialog>
 }
