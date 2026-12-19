@@ -77,6 +77,8 @@ export default async function HomePage() {
               const href = link.action === 'page' ? link.href : link.action === 'directions'
                 ? settings.directionsUrl : 'tel:' + settings.phone.replace(/[^+\d]/g, '')
               return <Link key={index} href={href}
+                target={link.action === 'directions' ? '_blank' : undefined}
+                rel={link.action === 'directions' ? 'noopener noreferrer' : undefined}
                 className="flex min-h-16 items-center justify-between gap-2 rounded-xl border border-brand/15 bg-white p-3 text-sm font-bold leading-snug text-brand shadow-sm transition-colors hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:p-4 sm:text-base">
                 <span className="min-w-0 [overflow-wrap:anywhere]">{link.label}</span>
                 <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-lime text-base text-ink sm:size-8">↗</span>

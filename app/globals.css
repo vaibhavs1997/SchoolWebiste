@@ -45,3 +45,11 @@ main, footer { overflow-wrap: anywhere; }
   .section-heading { font-size: clamp(2rem, 9.5vw, 2.55rem); }
   .site-shell > h1 { font-size: clamp(2.35rem, 11.5vw, 3rem); }
 }
+@keyframes value-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .value-float { animation: value-float 3.5s ease-in-out infinite; }
+}

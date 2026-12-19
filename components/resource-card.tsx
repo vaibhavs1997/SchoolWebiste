@@ -1,19 +1,15 @@
-import { downloadUrl } from '@/lib/notices'
-
 type Props = { label: string; href: string; download?: boolean }
 
 export function ResourceCard({ label, href, download = false }: Props) {
   const pdf = /\.pdf(?:[?#]|$)/i.test(href) || /\(pdf\)\s*$/i.test(label)
   const title = label.replace(/\s*\(pdf\)\s*$/i, '').trim() || label
-  const file = pdf && !download ? downloadUrl({
-    url: href, originalFilename: title.replace(/\.pdf$/i, '').replace(/[\\/]/g, '-') + '.pdf',
-  }) : undefined
-  const save = download || Boolean(file) || (pdf && href.startsWith('/'))
-  const newTab = !save && !href.startsWith('/')
+  const previewHref = pdf ? href.replace(/([?&])dl=[^&#]*(&?)/, (_, prefix: string, rest: string) => rest ? prefix : '') : href
+  const save = download && !pdf
+  const newTab = pdf || (!save && !href.startsWith('/'))
   const action = save ? (pdf ? 'Download PDF' : 'Download file') : pdf ? 'Open PDF' : 'Open link'
 
   return (
-    <a href={file || href} download={save || undefined} target={newTab ? '_blank' : undefined}
+    <a href={previewHref} download={save || undefined} target={newTab ? '_blank' : undefined}
       rel={newTab ? 'noopener noreferrer' : undefined}
       className="group flex w-full max-w-xl items-center gap-3 rounded-2xl border border-brand/20 bg-white p-4 text-brand shadow-sm transition hover:border-brand/50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:gap-4 sm:p-5">
       <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand text-white">

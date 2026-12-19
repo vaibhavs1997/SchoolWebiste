@@ -155,7 +155,7 @@ test('notice page renders current circulars, body, stable anchor and named downl
   const html = renderToStaticMarkup(await NoticesPage())
   assert.match(html, /id="circular-1"/)
   assert.match(html, /<strong>Term dates<\/strong>/)
-  assert.match(html, /dates.pdf\?dl=calendar.pdf/)
+  assert.match(html, /dates.pdf"/)
   assert.doesNotMatch(html, /Old update/)
 })
 
@@ -286,8 +286,10 @@ test('resource cards distinguish external PDFs, hosted downloads and page links'
   assert.match(syllabus, /target="_blank"/)
   assert.match(render('https://example.org/document/25', 'Facilities (PDF)'), /Open PDF/)
   const hosted = render('https://cdn.sanity.io/files/test/production/guide.pdf')
-  assert.match(hosted, /guide.pdf\?dl=School\+guide.pdf/)
-  assert.match(hosted, /Download PDF/)
+  assert.match(hosted, /guide.pdf"/)
+  assert.match(hosted, /Open PDF/)
+  assert.match(hosted, /target="_blank"/)
+  assert.doesNotMatch(render('https://cdn.sanity.io/files/test/production/guide.pdf?dl=guide.pdf'), /download=|\?dl=/)
   assert.doesNotMatch(render('/gallery'), /download|_blank|PDF/)
 })
 
