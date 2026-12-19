@@ -90,16 +90,16 @@ export default async function HomePage() {
       </nav>
     ),
     updates: (
-      <section className="bg-ink-deep py-10 text-ink sm:py-14">
-        <div className="site-shell grid gap-5 lg:grid-cols-[1fr_.9fr]">
+      <section className="bg-ink-deep py-6 text-ink sm:py-8">
+        <div className="site-shell grid gap-5 lg:grid-cols-2">
           <NoticePanel labels={content.notice} unavailable={updates === null}
             notices={notices?.slice(0, 3) ?? []}
             events={events?.slice(0, 3) ?? []} />
-          <article className="flex min-w-0 flex-col rounded-3xl border border-lime/40 bg-paper p-5 shadow-lg sm:p-8 xl:p-10">
+          <article className="flex min-w-0 flex-col rounded-3xl border border-lime/40 bg-paper p-5 shadow-lg sm:p-6">
             <p className="eyebrow text-brand">Campus gallery</p>
-            <h2 className="mt-3 font-display text-4xl font-bold tracking-[-0.06em] text-ink sm:text-5xl">{community.title}</h2>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.06em] text-ink sm:text-4xl">{community.title}</h2>
             <p className="mt-2 text-lg text-ink-soft">{community.subtitle}</p>
-            <div className="mt-6 flex-1">
+            <div className="mt-4 flex-1">
               <CommunityCarousel items={community.gallery} />
             </div>
             <Link href="/gallery" className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-lime px-6 py-3 font-bold text-ink hover:bg-brand hover:text-white">

@@ -12,10 +12,10 @@ export function NoticePanel({ labels, notices, events, unavailable }: Props) {
   const items = showEvents ? events : notices
 
   return (
-    <article className="flex flex-col rounded-3xl border border-lime/40 bg-paper p-5 shadow-lg sm:p-8 xl:p-10">
+    <article className="flex min-w-0 flex-col rounded-3xl border border-lime/40 bg-paper p-5 shadow-lg sm:p-6">
       <p className="eyebrow text-brand">School bulletin</p>
-      <h2 className="mt-3 font-display text-4xl font-bold tracking-[-0.06em] text-ink sm:text-5xl">{labels.label}</h2>
-      <div className="mt-6 flex gap-1 rounded-xl bg-cream p-1" role="group" aria-label="Update type">
+      <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.06em] text-ink sm:text-4xl">{labels.label}</h2>
+      <div className="mt-4 flex gap-1 rounded-xl bg-cream p-1" role="group" aria-label="Update type">
         {[labels.noticesTab, labels.eventsTab].map((label, index) => (
           <button key={label} type="button" aria-pressed={showEvents === Boolean(index)}
             onClick={() => setShowEvents(Boolean(index))}
@@ -24,7 +24,7 @@ export function NoticePanel({ labels, notices, events, unavailable }: Props) {
           </button>
         ))}
       </div>
-      <div aria-live="polite" className="mt-5 flex-1">
+      <div aria-live="polite" className="mt-3 flex-1">
         {items.length ? <ul className="divide-y divide-brand/15">
           {items.slice(0, 3).map(item => (
             <li key={item._id}>
