@@ -15,7 +15,7 @@ export type Notice = {
 
 export function isActive(item: Notice, now: number) {
   if (!item.title?.trim() || !(Date.parse(item.publishedAt) <= now)) return false
-  if (item.expiresAt) return Date.parse(item.expiresAt) > now
+  if (item.expiresAt && !(Date.parse(item.expiresAt) > now)) return false
   if (item.category === 'Event' && item.eventDate) {
     return Date.parse(item.eventDate + 'T23:59:59.999+05:30') >= now
   }
@@ -23,9 +23,31 @@ export function isActive(item: Notice, now: number) {
 }
 
 export function isPublicUpdate(item: Notice, now: number) {
-  if (!item.title?.trim() || !(Date.parse(item.publishedAt) <= now)) return false
-  if (item.expiresAt) return Date.parse(item.expiresAt) > now
-  return item.category === 'Event' || isActive(item, now)
+  return Boolean(item.title?.trim()) && Date.parse(item.publishedAt) <= now
+}
+
+export type UpdateSearch = { view?: string; q?: string; page?: string; entry?: string }
+
+export function browseUpdates(items: Notice[], kind: 'notices' | 'events', params: UpdateSearch, now: number) {
+  const past = params.view === 'past'
+  const query = (typeof params.q === 'string' ? params.q : '').trim().slice(0, 120)
+  const matches = items.filter(item => isPublicUpdate(item, now)
+    && (item.category === 'Event') === (kind === 'events')
+    && !isActive(item, now) === past
+    && (!query || `${item.title} ${item.summary ?? ''}`.toLowerCase().includes(query.toLowerCase())))
+  matches.sort((a, b) => {
+    if (kind === 'events' && a.eventDate && b.eventDate && a.eventDate !== b.eventDate) {
+      return past ? b.eventDate.localeCompare(a.eventDate) : a.eventDate.localeCompare(b.eventDate)
+    }
+    return Date.parse(b.publishedAt) - Date.parse(a.publishedAt)
+  })
+  const size = 10
+  const pages = Math.max(1, Math.ceil(matches.length / size))
+  const entryIndex = typeof params.entry === 'string' ? matches.findIndex(item => item._id === params.entry) : -1
+  const requested = Number(params.page)
+  const page = entryIndex >= 0 ? Math.floor(entryIndex / size) + 1
+    : Math.min(pages, Math.max(1, Number.isInteger(requested) ? requested : 1))
+  return { items: matches.slice((page - 1) * size, page * size), page, pages, total: matches.length, past, query }
 }
 
 export function noticeDate(value: string) {

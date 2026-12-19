@@ -36,6 +36,7 @@ process.env.NEXT_PUBLIC_SANITY_PROJECT_ID = 'test'
 const { sanityClient } = await import('../sanity/lib/client.ts')
 const cms = await import('../sanity/lib/queries.ts')
 const { isActive, downloadUrl } = await import('../lib/notices.ts')
+const { browseUpdates } = await import('../lib/notices.ts')
 const { validLink } = await import('../lib/site-links.ts')
 const { marketingPages } = await import('../lib/site-content.ts')
 const { schemaTypes } = await import('../sanity/schemaTypes/index.ts')
@@ -129,14 +130,30 @@ test('scheduled publication, expiry boundaries and end of event day in India', (
   assert.equal(isActive({ ...event, expiresAt: '2026-02-05' }, Date.parse('2026-02-05')), false)
 })
 
-test('notice feed resolves file references, preserves rich text and excludes expired updates', async () => {
+test('archive browsing filters, sorts, searches and paginates without deleting entries', () => {
+  const now = Date.parse('2026-06-15T12:00:00Z')
+  const items = Array.from({ length: 23 }, (_, index) => ({
+    _id: String(index), title: 'Circular ' + index, category: 'Circular',
+    publishedAt: '2026-01-01', expiresAt: '2026-05-01',
+  }))
+  const result = browseUpdates(items, 'notices', { view: 'past', page: '3' }, now)
+  assert.equal(result.items.length, 3)
+  assert.equal(result.pages, 3)
+  assert.equal(browseUpdates(items, 'notices', { view: 'past', q: 'Circular 22' }, now).total, 1)
+  assert.equal(browseUpdates(items, 'notices', {}, now).total, 0)
+  assert.equal(browseUpdates(items, 'notices', { view: 'past', entry: '22' }, now).page, 3)
+  const event = { ...items[0], category: 'Event', eventDate: '2026-06-01', expiresAt: '2027-01-01' }
+  assert.equal(browseUpdates([event], 'events', { view: 'past' }, now).total, 1)
+})
+
+test('notice feed preserves archived updates and resolves file references', async () => {
   const item = { _type: 'notice', _id: 'active', title: 'Exam', publishedAt: '2020-01-01',
     body: [{ _type: 'block', children: [], markDefs: [] }], attachment: { asset: { _ref: 'file' } } }
   fixture([item, { ...item, _id: 'old', expiresAt: '2021-01-01' },
     { ...item, _id: 'future', publishedAt: '2099-01-01' },
     { _id: 'file', url: 'https://cdn.sanity.io/files/test/production/sample.pdf', originalFilename: 'Exam dates.pdf' }])
   const items = await cms.getNotices()
-  assert.deepEqual(items.map(i => i._id), ['active'])
+  assert.deepEqual(items.map(i => i._id).sort(), ['active', 'old'])
   assert.deepEqual(items[0].body, item.body)
   assert.equal(new URL(downloadUrl(items[0].attachment)).searchParams.get('dl'), 'Exam dates.pdf')
   assert.equal((await cms.getNotices(true))[0].body, undefined)
@@ -146,7 +163,7 @@ test('published events remain available on the events page after the event date'
   fixture([{ _id: 'past-event', _type: 'notice', title: 'School exhibition', category: 'Event',
     summary: 'Student projects', publishedAt: '2020-01-01', eventDate: '2020-01-10' }])
   const { default: EventsPage } = await import('../app/(site)/events/page.tsx')
-  assert.match(renderToStaticMarkup(await EventsPage()), /id="past-event"/)
+  assert.match(renderToStaticMarkup(await EventsPage({ searchParams: Promise.resolve({ view: 'past' }) })), /id="past-event"/)
   assert.deepEqual(await cms.getNotices(true), [])
 })
 

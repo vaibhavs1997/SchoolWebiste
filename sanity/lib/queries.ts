@@ -231,6 +231,11 @@ export async function getContactContent(): Promise<ContactContent> {
   return { ...defaultContactContent, ...data }
 }
 
+export async function getUpdateListingData() {
+  const items = await getNotices()
+  return { items, now: Date.now() }
+}
+
 export async function getNotices(preview = false): Promise<Notice[] | null> {
   if (!sanityClient) return []
   // Keep rich text intact, including empty mark arrays. Never send the full body to the homepage.

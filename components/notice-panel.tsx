@@ -28,7 +28,7 @@ export function NoticePanel({ labels, notices, events, unavailable }: Props) {
         {items.length ? <ul className="divide-y divide-brand/15">
           {items.slice(0, 3).map(item => (
             <li key={item._id}>
-              <Link href={`${showEvents ? '/events' : '/notices'}#${item._id}`}
+              <Link href={`${showEvents ? '/events' : '/notices'}?entry=${encodeURIComponent(item._id)}#${item._id}`}
                 className="group flex items-start gap-3 rounded-xl px-2 py-4 transition-colors hover:bg-brand/5 focus-visible:outline-2">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lime/60 text-brand">
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
