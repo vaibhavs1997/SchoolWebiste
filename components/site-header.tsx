@@ -52,7 +52,7 @@ export function SiteHeader({ settings }: Readonly<{ settings: SiteSettings }>) {
           </svg>
         </button>
         <div id="site-navigation" className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-3 border-t border-ink/10 pt-3 lg:flex lg:flex-1 lg:flex-row lg:items-center lg:border-0 lg:pt-0`}>
-        <nav className="grid flex-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:justify-evenly lg:gap-2.5" aria-label="Primary navigation">
+        <nav className="grid flex-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:justify-center lg:gap-x-[clamp(0.75rem,calc(4vw-1.75rem),2.25rem)] lg:gap-y-2" aria-label="Primary navigation">
           {settings.navigation.map((item) => {
             const active = pathname === item.href
             return <Link key={`${item.href}-${item.label}`} href={item.href} onClick={() => setOpen(false)} aria-current={active ? 'page' : undefined} className={`py-3 lg:py-0 text-base lg:text-sm min-[75rem]:text-[15px] min-[90rem]:text-base min-[104rem]:text-lg font-bold tracking-[-0.02em] ${active ? 'text-olive' : 'text-brand hover:underline'}`}>{item.label}</Link>
