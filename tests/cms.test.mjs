@@ -557,6 +557,11 @@ test('admissions validates requests, writes privately and confirms only complete
   assert.equal(url, process.env.DATABASE_URL)
   assert.deepEqual(row, { name: data.name, phone: '+910000000000', email: data.email,
     enquiry: data.enquiry, stage: data.class, message: 'Test', consent: true })
+  const general = { ...data, source: 'contact', class: undefined, enquiry: undefined }
+  assert.equal((await handleEnquiry(request({ ...general, message: ' ' }), write)).status, 400)
+  assert.equal((await handleEnquiry(request({ ...data, class: undefined }), write)).status, 400)
+  assert.equal((await handleEnquiry(request(general), write)).status, 201)
+  assert.equal(write.mock.calls[1].arguments[1].enquiry, 'Contact page')
 })
 
 test('unconfigured admissions offers office contact without collecting details', async () => {
