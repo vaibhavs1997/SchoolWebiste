@@ -32,7 +32,8 @@ function CampusIllustration() {
 }
 
 export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
-  const [index, setIndex] = useState(0)
+  const [position, setPosition] = useState(0)
+  const [direction, setDirection] = useState(0)
   const [failedPhoto, setFailedPhoto] = useState('')
   const count = quotes.length
   const [playing, setPlaying] = useState(false)
@@ -50,12 +51,16 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
 
   useEffect(() => {
     if (!rotating) return
-    const timer = window.setTimeout(() => setIndex(i => (i + 1) % count), 10000)
+    const timer = window.setTimeout(() => {
+      setDirection(1)
+      setPosition(i => i + 1)
+    }, 10_000)
     return () => window.clearTimeout(timer)
-  }, [rotating, count, index])
+  }, [rotating, count, position])
 
   if (!count) return null
-  const current = index % count
+  const current = ((position % count) + count) % count
+  const slide = direction === 0 ? '' : direction > 0 ? 'testimonial-next' : 'testimonial-previous'
   const { quote, author, role, portrait } = quotes[current]
   const focus = portrait?.hotspot
   const photo = portrait?.url
@@ -70,6 +75,7 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
         <figure className="grid overflow-hidden rounded-[2rem] border border-brand/10 bg-white shadow-[0_16px_50px_-28px_rgba(31,64,57,.35)] md:grid-cols-[35%_1fr]">
           <div className="relative isolate grid place-items-center overflow-hidden bg-brand px-5 py-3 md:py-5">
             <div aria-hidden="true" className="absolute -z-10 aspect-square w-[116%] rounded-full border border-white/15 shadow-[0_0_0_28px_#ffffff08,0_0_0_56px_#ffffff08,0_0_0_84px_#ffffff08]" />
+            <div key={position} className={`grid w-full place-items-center ${slide}`}>
             {showPhoto ? (
               <div className="relative aspect-[4/5] w-20 overflow-hidden rounded-t-full rounded-b-[6rem] border-4 border-white/80 shadow-[8px_8px_0_#dcf07a] md:w-full md:max-w-48">
                 <Image src={photo} alt={portrait?.alt || ''} fill sizes="(min-width: 768px) 192px, 80px"
@@ -77,13 +83,15 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
                   onError={() => setFailedPhoto(photo)} />
               </div>
             ) : <div className="w-23 md:w-full md:max-w-56"><CampusIllustration /></div>}
+            </div>
           </div>
           <figcaption className="min-w-0 self-center p-4 sm:px-8 sm:py-6 lg:px-10">
             <h2 id="testimonials-title" className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.18em] text-brand">
               <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-lime pt-1 font-serif text-3xl leading-none">“</span>
               Testimonials
             </h2>
-            <div aria-live={rotating ? 'off' : 'polite'} aria-atomic="true" className="[overflow-wrap:anywhere]">
+            <div aria-live={rotating ? 'off' : 'polite'} aria-atomic="true" className="overflow-hidden [overflow-wrap:anywhere]">
+              <div key={position} className={slide}>
               <blockquote className="my-3 whitespace-pre-line font-serif text-lg leading-normal text-brand lg:text-xl lg:leading-normal">
                 {quote.trim().replace(/^(?:“([\s\S]+)”|"([\s\S]+)")$/, '$1$2')}
               </blockquote>
@@ -93,6 +101,7 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
                   {role && <p className="text-sm text-ink-soft">{role}</p>}
                 </div>
                 {count > 1 && <span className="text-sm font-semibold tabular-nums text-ink-soft">{current + 1} of {count}</span>}
+              </div>
               </div>
             </div>
             {count > 1 && (
@@ -109,7 +118,10 @@ export function Testimonials({ quotes }: { quotes: Testimonial[] }) {
                 </button>
                 {[-1, 1].map(step => (
                   <button key={step} type="button" aria-label={step < 0 ? 'Previous testimonial' : 'Next testimonial'}
-                    onClick={() => setIndex(i => (i + step + count) % count)}
+                    onClick={() => {
+                      setDirection(step)
+                      setPosition(i => i + step)
+                    }}
                     className="grid size-11 cursor-pointer place-items-center rounded-full border border-brand/30 text-xl text-brand transition-colors hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">
                     {step < 0 ? '←' : '→'}
                   </button>
